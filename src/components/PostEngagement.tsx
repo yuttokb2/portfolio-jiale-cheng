@@ -8,7 +8,7 @@ interface Comment {
 }
 
 interface Stats {
-  views: number;
+  reads: number;
   likes: number;
   liked: boolean;
   comments: Comment[];
@@ -34,17 +34,13 @@ export default function PostEngagement({ slug }: { slug: string }) {
     return data as Stats;
   };
 
-  // Registering the read also returns the current stats — one round trip.
+  // Reads are recorded by the tracker in blog/[slug].astro; this only fetches stats.
   useEffect(() => {
     let alive = true;
-    send({ action: 'view' })
+    fetch(endpoint)
+      .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
       .then((d) => alive && setStats(d))
-      .catch(() => {
-        fetch(endpoint)
-          .then((r) => r.json())
-          .then((d) => alive && setStats(d))
-          .catch(() => {});
-      });
+      .catch(() => {});
     return () => { alive = false; };
   }, [slug]);
 
@@ -94,7 +90,7 @@ export default function PostEngagement({ slug }: { slug: string }) {
           <span>{stats?.likes ?? '—'}</span>
         </button>
         <span className="pe-views">
-          {stats ? `${stats.views} ${stats.views === 1 ? 'reader' : 'readers'}` : '…'}
+          {stats ? `${stats.reads} ${stats.reads === 1 ? 'reader' : 'readers'}` : '…'}
         </span>
       </div>
 

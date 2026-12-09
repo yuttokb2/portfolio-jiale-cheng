@@ -2,6 +2,9 @@
 import BlogLayout from '../../layouts/BlogLayout.astro';
 import PostEngagement from '../../components/PostEngagement';
 import { createSupabaseAdmin, createSupabaseClient, db } from '../../lib/supabase';
+import { isOwner } from '../../lib/auth';
+import { READ_DEPTH, minReadSeconds } from '../../lib/reads';
+import { getVisitorId } from '../../lib/visitor';
 import { Marked } from 'marked';
 import { markedHighlight } from 'marked-highlight';
 import hljs from 'highlight.js';
@@ -15,7 +18,7 @@ let postId = '';
 try {
   const supabase = createSupabaseClient(Astro.request, Astro.cookies);
   const { data: { user } } = await supabase.auth.getUser();
-  isAdmin = !!user;
+  isAdmin = isOwner(user);
 } catch {}
 
 const admin = createSupabaseAdmin();
@@ -29,6 +32,8 @@ if (error || !post) {
 }
 
 postId = post.id;
+// Set the visitor cookie during SSR so the tracker beacon and the stats fetch share one id.
+if (post.published && !isAdmin) getVisitorId(Astro.cookies);
 
 const marked = new Marked(
   markedHighlight({
@@ -54,7 +59,12 @@ const formatDate = (iso: string) =>
   readingTime={post.reading_time}
   slug={post.slug}
 >
-  <article class="article-container">
+  <article
+  class="article-container"
+  data-track={post.published && !isAdmin ? post.slug : undefined}
+  data-min-seconds={minReadSeconds(post.reading_time)}
+  data-read-depth={READ_DEPTH}
+>
 
     <header class="article-header">
       {isAdmin && !post.published && (
@@ -95,3 +105,44 @@ const formatDate = (iso: string) =>
 
   </article>
 </BlogLayout>
+
+<script>
+  // Real-read tracker. Counts only active time (tab visible + input in the last 45s)
+  // and how far through the article body the reader got. The server decides what a read is.
+  const el = document.querySelector<HTMLElement>('[data-track]');
+  if (el && !navigator.webdriver) {
+    const url = `/api/posts/${el.dataset.track}/engagement`;
+    const body = el.querySelector<HTMLElement>('.article-body') ?? el;
+    const minSeconds = Number(el.dataset.minSeconds);
+    const readDepth = Number(el.dataset.readDepth);
+    let depth = 0, seconds = 0, lastInput = Date.now(), lastSent = '', readSent = false;
+
+    const send = () => {
+      const key = `${depth}:${seconds}`;
+      if (key === lastSent) return;
+      lastSent = key;
+      const data = new Blob([JSON.stringify({ action: 'progress', depth, seconds })], { type: 'application/json' });
+      try { if (navigator.sendBeacon(url, data)) return; } catch { /* some builds reject non-safelisted Blob types */ }
+      fetch(url, { method: 'POST', body: data, headers: { 'Content-Type': 'application/json' }, keepalive: true }).catch(() => {});
+    };
+    const measure = () => {
+      const r = body.getBoundingClientRect();
+      if (r.height > 0) depth = Math.max(depth, Math.min(100, Math.round((100 * (innerHeight - r.top)) / r.height)));
+    };
+
+    for (const ev of ['scroll', 'pointermove', 'keydown', 'touchstart', 'wheel']) {
+      addEventListener(ev, () => { lastInput = Date.now(); }, { passive: true });
+    }
+    addEventListener('scroll', measure, { passive: true });
+    setInterval(() => {
+      if (document.visibilityState !== 'visible' || Date.now() - lastInput > 45_000) return;
+      seconds++;
+      if (!readSent && seconds >= minSeconds && depth >= readDepth) { readSent = true; send(); }
+    }, 1000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') send(); });
+    addEventListener('pagehide', send);
+
+    measure();
+    send(); // initial ping = the view
+  }
+</script>

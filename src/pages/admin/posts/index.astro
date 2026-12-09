@@ -27,6 +27,14 @@ const { data: posts, error } = await db(admin)
   .select('*')
   .order('created_at', { ascending: false });
 
+const { data: statRows } = await db(admin).from('post_read_stats').select('post_id, views, reads, avg_depth');
+const statsByPost = new Map((statRows ?? []).map((r) => [r.post_id, r]));
+const statLine = (id: string) => {
+  const st = statsByPost.get(id);
+  if (!st) return '—';
+  return `${st.views} views · ${st.reads} reads (${Math.round((100 * st.reads) / st.views)}%) · depth ${st.avg_depth}%`;
+};
+
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 ---
@@ -56,6 +64,7 @@ const formatDate = (iso: string) =>
           <tr>
             <th>Title</th>
             <th>Status</th>
+            <th>Readers</th>
             <th>Date</th>
             <th style="text-align: right;">Actions</th>
           </tr>
@@ -71,6 +80,9 @@ const formatDate = (iso: string) =>
                 <span class={`badge ${post.published ? 'badge-published' : 'badge-draft'}`}>
                   {post.published ? 'published' : 'draft'}
                 </span>
+              </td>
+              <td style="font-size: 0.72rem; color: var(--text-muted); font-family: var(--font-mono); white-space: nowrap;">
+                {statLine(post.id)}
               </td>
               <td style="font-size: 0.78rem; color: var(--text-muted); font-family: var(--font-mono); white-space: nowrap;">
                 {formatDate(post.created_at)}

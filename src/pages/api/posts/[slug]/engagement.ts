@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { createSupabaseAdmin, db } from '../../../../lib/supabase';
 import { getVisitorId } from '../../../../lib/visitor';
+import { READ_DEPTH, minReadSeconds, isBot } from '../../../../lib/reads';
 
 export const prerender = false;
 
@@ -17,15 +18,15 @@ const json = (data: unknown, status = 200) =>
 async function findPost(admin: ReturnType<typeof createSupabaseAdmin>, slug: string) {
   const { data } = await db(admin)
     .from('posts')
-    .select('id, published')
+    .select('id, published, reading_time')
     .eq('slug', slug)
     .maybeSingle();
   return data?.published ? data : null;
 }
 
 async function stats(admin: ReturnType<typeof createSupabaseAdmin>, postId: string, visitorId: string) {
-  const [views, likes, mine, comments] = await Promise.all([
-    db(admin).from('post_views').select('id', { count: 'exact', head: true }).eq('post_id', postId),
+  const [reads, likes, mine, comments] = await Promise.all([
+    db(admin).from('post_views').select('id', { count: 'exact', head: true }).eq('post_id', postId).not('read_at', 'is', null),
     db(admin).from('post_likes').select('id', { count: 'exact', head: true }).eq('post_id', postId),
     db(admin).from('post_likes').select('id').eq('post_id', postId).eq('visitor_id', visitorId).maybeSingle(),
     db(admin)
@@ -38,7 +39,7 @@ async function stats(admin: ReturnType<typeof createSupabaseAdmin>, postId: stri
   ]);
 
   return {
-    views: views.count ?? 0,
+    reads: reads.count ?? 0,
     likes: likes.count ?? 0,
     liked: Boolean(mine.data),
     comments: comments.data ?? [],
@@ -68,10 +69,33 @@ export const POST: APIRoute = async ({ params, cookies, request }) => {
   }
 
   switch (payload?.action) {
-    case 'view': {
-      // Ignore the conflict: a repeat visit must not inflate the count.
-      await db(admin).from('post_views').insert({ post_id: post.id, visitor_id: visitorId });
-      break;
+    case 'progress': {
+      // Sent by the tracker in blog/[slug].astro (sendBeacon): on load, when the
+      // read threshold is crossed, and when the tab is hidden. Fire-and-forget.
+      if (isBot(request.headers.get('user-agent'))) return new Response(null, { status: 204 });
+      const clamp = (v: unknown, max: number) => Math.min(max, Math.max(0, Math.round(Number(v) || 0)));
+      const { data: row } = await db(admin)
+        .from('post_views')
+        .select('id, max_depth, active_seconds, read_at, created_at')
+        .eq('post_id', post.id)
+        .eq('visitor_id', visitorId)
+        .maybeSingle();
+      // Never trust the client's clock beyond the server's: active time can't exceed
+      // time since this visitor's first ping. A fresh row (or a cookie-less curl) is always 0s.
+      const elapsed = row ? Math.floor((Date.now() - new Date(row.created_at).getTime()) / 1000) : 0;
+      const max_depth = Math.max(row?.max_depth ?? 0, clamp(payload.depth, 100));
+      const active_seconds = Math.max(row?.active_seconds ?? 0, Math.min(elapsed, clamp(payload.seconds, 3600)));
+      const isRead = max_depth >= READ_DEPTH && active_seconds >= minReadSeconds(post.reading_time);
+      const patch = { max_depth, active_seconds, ...(isRead && !row?.read_at ? { read_at: new Date().toISOString() } : {}) };
+      // Unique (post, visitor) index: a racing duplicate insert just fails, never double counts.
+      if (row) {
+        await db(admin).from('post_views').update(patch).eq('id', row.id);
+      } else {
+        const { error } = await db(admin).from('post_views').insert({ post_id: post.id, visitor_id: visitorId, ...patch });
+        // Schema without the read columns yet (post-reads.sql not applied): still record the view.
+        if (error && error.code !== '23505') await db(admin).from('post_views').insert({ post_id: post.id, visitor_id: visitorId });
+      }
+      return new Response(null, { status: 204 });
     }
 
     case 'like': {
