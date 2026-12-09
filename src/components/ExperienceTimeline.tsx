@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { motion, type Variants } from 'framer-motion';
 
 interface Job {
   date: string;
@@ -13,7 +13,7 @@ interface Props {
   jobs: Job[];
 }
 
-const cardVariants = {
+const cardVariants: Variants = {
   hidden: { opacity: 0, x: -24 },
   visible: (i: number) => ({
     opacity: 1,

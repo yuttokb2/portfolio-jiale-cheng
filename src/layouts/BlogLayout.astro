@@ -831,7 +831,7 @@ const isPost = !!publishedAt;
       if (table.parentElement && !table.parentElement.classList.contains('table-scroll')) {
         const wrapper = document.createElement('div');
         wrapper.className = 'table-scroll';
-        table.parentNode.insertBefore(wrapper, table);
+        table.parentElement.insertBefore(wrapper, table);
         wrapper.appendChild(table);
       }
     });
