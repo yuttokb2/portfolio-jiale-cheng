@@ -28,12 +28,6 @@ const serviceSchemas = packages.map((pkg: any) => ({
   description: pkg.description,
   provider: { '@type': 'Person', name: 'Jiale Cheng', url: 'https://jialecheng.es/en' },
   areaServed: ['ES', 'EU', 'UK', 'LATAM'],
-  offers: {
-    '@type': 'Offer',
-    price: pkg.price.replace(/[^\d]/g, ''),
-    priceCurrency: 'EUR',
-    priceSpecification: { '@type': 'PriceSpecification', price: pkg.price, priceCurrency: 'EUR' },
-  },
 }));
 
 const breadcrumb = {
@@ -102,13 +96,6 @@ const breadcrumb = {
 
                 <h3 class="text-2xl md:text-3xl font-extrabold tracking-tight text-white mb-1">{pkg.name}</h3>
                 <p class={`text-sm ${a.text} mb-5`}>{pkg.tagline}</p>
-
-                <div class="mb-5 pb-5 border-b border-slate-800/70">
-                  <div class="flex items-baseline gap-2">
-                    <span class="text-3xl md:text-4xl font-extrabold text-white">{pkg.price}</span>
-                  </div>
-                  <p class="text-xs text-slate-500 mt-1">{pkg.price_note}</p>
-                </div>
 
                 <p class="text-slate-300 text-sm leading-relaxed mb-5">{pkg.description}</p>
 

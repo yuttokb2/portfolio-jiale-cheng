@@ -7,7 +7,7 @@ const { lang } = Astro.props;
 const t = {
   en: {
     eyebrow: 'How I work',
-    title: 'No endless meetings. No invoice surprises.',
+    title: 'No endless meetings. No surprises.',
     sub: 'A predictable rhythm that turns your problem into a shipped system, fast.',
     steps: [
       {
@@ -18,14 +18,14 @@ const t = {
       },
       {
         n: '02',
-        title: 'Fixed-price proposal in 48h',
-        body: 'You get scope, deliverables, timeline, fixed price, and terms in writing. No fine print. No hourly guessing.',
+        title: 'Written proposal in 48h',
+        body: 'You get scope, deliverables, timeline, and terms in writing. No fine print.',
         meta: 'Within 48 hours',
       },
       {
         n: '03',
         title: 'Two-week sprints',
-        body: '50% upfront, kickoff, Friday demo with real progress. Async by default — Slack + Loom, zero status meetings.',
+        body: 'Kickoff, Friday demo with real progress. Async by default — Slack + Loom, zero status meetings.',
         meta: '2-week cadence',
       },
       {
@@ -38,7 +38,7 @@ const t = {
   },
   es: {
     eyebrow: 'Cómo trabajo',
-    title: 'Sin reuniones eternas. Sin sorpresas en factura.',
+    title: 'Sin reuniones eternas. Sin sorpresas.',
     sub: 'Un ritmo predecible que convierte tu problema en un sistema entregado, rápido.',
     steps: [
       {
@@ -49,14 +49,14 @@ const t = {
       },
       {
         n: '02',
-        title: 'Propuesta cerrada en 48h',
-        body: 'Recibes alcance, entregables, plazos, precio fijo y condiciones por escrito. Sin letra pequeña. Sin horas a ciegas.',
+        title: 'Propuesta por escrito en 48h',
+        body: 'Recibes alcance, entregables, plazos y condiciones por escrito. Sin letra pequeña.',
         meta: 'En 48 horas',
       },
       {
         n: '03',
         title: 'Sprints quincenales',
-        body: 'Anticipo 50%, kickoff, demo cada viernes con avance real. Asíncrono por defecto — Slack + Loom, cero reuniones de status.',
+        body: 'Kickoff, demo cada viernes con avance real. Asíncrono por defecto — Slack + Loom, cero reuniones de status.',
         meta: 'Cadencia 2 sem',
       },
       {
@@ -133,12 +133,12 @@ const c = t[lang];
             </span>
             <div>
               <p class="text-sm md:text-base font-semibold text-white">
-                {lang === 'en' ? 'First-sprint refund guarantee' : 'Garantía de devolución en el primer sprint'}
+                {lang === 'en' ? 'First-sprint guarantee' : 'Garantía del primer sprint'}
               </p>
               <p class="text-xs text-white/50 mt-0.5">
                 {lang === 'en'
-                  ? 'If at the end of sprint 1 you don’t see clear value, I refund the upfront and we part as friends.'
-                  : 'Si al cierre del primer sprint no ves valor claro, devuelvo el anticipo y cerramos sin drama.'}
+                  ? 'If at the end of sprint 1 you don’t see clear value, we part ways, no strings attached.'
+                  : 'Si al cierre del primer sprint no ves valor claro, lo dejamos ahí, sin compromiso.'}
               </p>
             </div>
           </div>

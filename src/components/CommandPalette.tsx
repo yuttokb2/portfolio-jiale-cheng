@@ -25,7 +25,7 @@ const COPY = {
     groups: { nav: 'Navegar', page: 'Páginas', act: 'Acciones', proj: 'Proyectos' },
     // ids must match the section ids actually rendered on the page
     nav: [
-      ['services', 'Servicios', 'qué hago y cuánto cuesta'],
+      ['services', 'Servicios', 'qué hago y cómo trabajo'],
       ['scope', 'Alcance', 'qué hago y qué no'],
       ['process', 'Proceso', 'cómo trabajamos'],
       ['work', 'Proyectos', 'casos reales'],
@@ -34,7 +34,7 @@ const COPY = {
       ['faq', 'FAQ', 'dudas frecuentes'],
     ],
     pages: [
-      ['/es/servicios', 'Paquetes y precios'],
+      ['/es/servicios', 'Servicios'],
       ['/es/proyectos', 'Todos los proyectos'],
       ['/blog', 'Blog'],
     ],
@@ -52,7 +52,7 @@ const COPY = {
     groups: { nav: 'Jump to', page: 'Pages', act: 'Actions', proj: 'Projects' },
     // ids must match the section ids actually rendered on the page
     nav: [
-      ['services', 'Services', 'what I do and what it costs'],
+      ['services', 'Services', 'what I do and how I work'],
       ['scope', 'Scope', 'what I do and don’t'],
       ['process', 'Process', 'how we work'],
       ['work', 'Projects', 'real cases'],
@@ -61,7 +61,7 @@ const COPY = {
       ['faq', 'FAQ', 'common questions'],
     ],
     pages: [
-      ['/en/services', 'Packages and pricing'],
+      ['/en/services', 'Services'],
       ['/en/projects', 'All projects'],
       ['/blog', 'Blog'],
     ],

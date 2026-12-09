@@ -98,8 +98,6 @@ export const en = {
         name: "AI Strategy Session",
         tagline: "Diagnosis and roadmap in 90 minutes",
         duration: "90 min · Online",
-        price: "€250",
-        price_note: "(deducted from your first project)",
         description: "A focused call where we diagnose where AI actually moves the needle in your business, which automations have immediate ROI, and in what order to build them. You leave with a clear plan, not hype.",
         features: [
           "Quick audit of manual processes ripe for automation",
@@ -107,7 +105,6 @@ export const en = {
           "Roadmap prioritized by impact/effort",
           "Stack recommendations (LLMs, tooling, estimated costs)",
           "PDF summary doc with next steps",
-          "If you hire implementation, 100% discount on this amount",
         ],
         ideal_for: "Founders and directors who want to understand what to do with AI before investing.",
         cta_label: "Book a session →",
@@ -119,16 +116,14 @@ export const en = {
         name: "Custom Implementation",
         tagline: "AI agents, chatbots, end-to-end automation",
         duration: "3 to 8 weeks",
-        price: "from €6,500",
-        price_note: "Fixed price by deliverable · payback estimate in the proposal",
-        description: "I design and build the full solution: AI agent, conversational assistant, RAG system on your docs, integration with your tools, or end-to-end automation of a specific process. 50% upfront, biweekly deliveries, demo at the end of each sprint.",
+        description: "I design and build the full solution: AI agent, conversational assistant, RAG system on your docs, integration with your tools, or end-to-end automation of a specific process. Biweekly deliveries, demo at the end of each sprint.",
         features: [
           "Discovery + documented technical architecture",
           "Two-week sprints with Friday demos",
           "Integrations with your stack (CRM, ERP, WhatsApp, Slack, Notion, etc.)",
           "Modern stack: OpenAI, Claude, LangChain, vector DBs, Python/TypeScript",
           "Deployment, monitoring, and documentation included",
-          "30 days of post-delivery support at no cost",
+          "30 days of post-delivery support included",
         ],
         ideal_for: "Companies with a specific process bleeding hours or a validated AI use case.",
         cta_label: "Tell me about your project →",
@@ -141,8 +136,6 @@ export const en = {
         name: "Support & Evolution",
         tagline: "Your fractional AI team, without hiring a senior",
         duration: "Monthly recurring",
-        price: "from €900/month",
-        price_note: "Agreed scope · no hour bank",
         description: "Once in production, AI doesn't maintain itself. I support you monthly with improvements, prompt tuning, cost monitoring, new features, and rapid support when something breaks. Cancel any time.",
         features: [
           "Agreed monthly scope (expandable)",
@@ -160,7 +153,7 @@ export const en = {
     ],
     process: {
       title: "How I work",
-      subtitle: "No endless meetings. No email-tag. No surprises on the invoice.",
+      subtitle: "No endless meetings. No email-tag.",
       steps: [
         {
           n: "01",
@@ -169,13 +162,13 @@ export const en = {
         },
         {
           n: "02",
-          title: "Sealed proposal in 48h",
-          body: "You receive scope, deliverables, timeline, fixed price by deliverable, and terms in writing. No fine print.",
+          title: "Written proposal in 48h",
+          body: "You receive scope, deliverables, timeline, and terms in writing. No fine print.",
         },
         {
           n: "03",
           title: "Two-week sprints",
-          body: "50% upfront, kickoff, Friday demo with real progress. Communication via Slack/Loom: zero unnecessary status meetings.",
+          body: "Kickoff, Friday demo with real progress. Communication via Slack/Loom: zero unnecessary status meetings.",
         },
         {
           n: "04",
@@ -192,16 +185,12 @@ export const en = {
           a: "Yes. I work remotely and asynchronously with clients across the EU, UK, and LATAM. Intra-EU invoicing if applicable.",
         },
         {
-          q: "Why fixed prices and not hourly?",
-          a: "Charging by the hour incentivizes me to take longer. Charging by deliverable aligns us: we finish sooner, we both win. Better for you and better for me.",
-        },
-        {
           q: "Can I hire you just for maintenance?",
           a: "Yes. Package 03 covers maintaining and evolving what you already have in production, with an agreed monthly scope. If it grows, we adjust it.",
         },
         {
           q: "What if I'm not happy with the result?",
-          a: "If at the close of the first sprint you don't see clear value, I refund the upfront and we wrap up. No drama.",
+          a: "If at the close of the first sprint you don't see clear value, we part ways, no strings attached. No drama.",
         },
         {
           q: "Do you sign NDAs?",
@@ -324,10 +313,6 @@ export const en = {
   faq_teaser: {
     items: [
       {
-        q: "How much does it cost to start?",
-        a: "The strategy session is €250 (deducted from your first project). A standard implementation starts at €6,500 with a fixed price by deliverable — no surprises."
-      },
-      {
         q: "How fast do you deliver?",
         a: "The strategy session is 90 minutes with a PDF summary within 48h. Implementations ship in two-week sprints, typically 3–8 weeks depending on scope."
       },
@@ -337,7 +322,7 @@ export const en = {
       },
       {
         q: "What if I'm not happy with the result?",
-        a: "If at the end of sprint 1 you don't see clear value, I refund the upfront and we part as friends."
+        a: "If at the end of sprint 1 you don't see clear value, we part ways, no strings attached."
       },
     ]
   }

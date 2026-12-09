@@ -22,20 +22,11 @@ const t = {
     since: '5 yrs shipping AI in production',
     whoami: 'whoami',
     roles: ['AI agents', 'LLM applications', 'RAG systems', 'process automation', 'ML pipelines'],
-    identity: 'AI consultant · Madrid',
-    stack: 'agents · RAG · automation',
     book: btn_primary,
     mail: btn_secondary,
     packages: 'packages',
     hint: 'press',
     hintTail: 'for commands',
-    readouts: 'live readouts',
-    metrics: [
-      { label: 'faster processing', num: 40, suffix: '%', prefix: '+', series: [3, 4, 6, 5, 8, 12, 11, 15, 18, 17, 22, 26, 25, 31, 40] },
-      { label: 'countries shipped', num: 4, suffix: '', prefix: '', series: [1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4] },
-      { label: 'daily transactions', num: 1, suffix: 'B+', prefix: '', series: [2, 5, 4, 9, 8, 14, 13, 19, 24, 22, 29, 33, 31, 38, 44] },
-      { label: 'sprint cadence', num: 2, suffix: ' wk', prefix: '', series: [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2] },
-    ],
   },
   es: {
     status: 'DISPONIBLE',
@@ -43,34 +34,14 @@ const t = {
     since: '5 años llevando IA a producción',
     whoami: 'whoami',
     roles: ['agentes IA', 'aplicaciones LLM', 'sistemas RAG', 'automatización', 'pipelines ML'],
-    identity: 'consultor IA · Madrid',
-    stack: 'agentes · RAG · automatización',
     book: btn_primary,
     mail: btn_secondary,
     packages: 'paquetes',
     hint: 'pulsa',
     hintTail: 'para comandos',
-    readouts: 'lecturas en vivo',
-    metrics: [
-      { label: 'más rápido', num: 40, suffix: '%', prefix: '+', series: [3, 4, 6, 5, 8, 12, 11, 15, 18, 17, 22, 26, 25, 31, 40] },
-      { label: 'países desplegados', num: 4, suffix: '', prefix: '', series: [1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4] },
-      { label: 'transacciones/día', num: 1, suffix: 'B+', prefix: '', series: [2, 5, 4, 9, 8, 14, 13, 19, 24, 22, 29, 33, 31, 38, 44] },
-      { label: 'cadencia sprint', num: 2, suffix: ' sem', prefix: '', series: [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2] },
-    ],
   },
 };
 const c = t[lang];
-
-/** Build an SVG polyline for a series, normalised into a 100x28 box. */
-function spark(series: number[]) {
-  const max = Math.max(...series, 1);
-  const min = Math.min(...series);
-  const span = max - min || 1;
-  const stepX = 100 / (series.length - 1);
-  return series
-    .map((v, i) => `${(i * stepX).toFixed(1)},${(26 - ((v - min) / span) * 24).toFixed(1)}`)
-    .join(' ');
-}
 
 // Roles held, in the companies' own words. Deliberately NOT framed as clients:
 // these were employed positions, and calling them clients would misrepresent
@@ -89,7 +60,6 @@ const track = jobs.slice(0, 6).map((j) => ({
     <div class="reveal flex flex-wrap items-center gap-x-3 gap-y-2 mb-10 text-[11px] uppercase tracking-[0.18em]">
       <span class="inline-flex items-center gap-2 px-2.5 py-1 border border-[var(--rule-hot)] text-[var(--color-accent)]">
         <span class="relative flex h-1.5 w-1.5 text-[var(--color-accent)]">
-          <span class="pulse-ring absolute inset-0"></span>
           <span class="relative h-1.5 w-1.5 bg-[var(--color-accent)]"></span>
         </span>
         {c.status}
@@ -157,59 +127,12 @@ const track = jobs.slice(0, 6).map((j) => ({
           </a>
         </div>
       </div>
-
-      <!-- ── right: instrument panel ───────────────────────── -->
+      <!-- ── right: career record ── -->
       <div class="reveal delay-3">
-        <div class="frame">
-          <!-- title bar -->
-          <div class="flex items-center gap-2 px-3 py-2 border-b border-[var(--rule)]">
-            <span class="w-2 h-2 rounded-full bg-[#ff5c47]"></span>
-            <span class="w-2 h-2 rounded-full bg-[#ffa724]"></span>
-            <span class="w-2 h-2 rounded-full bg-[var(--color-accent)]"></span>
-            <span class="ml-2 text-[10px] uppercase tracking-[0.2em] text-[var(--color-fg-dim)]">{c.readouts}</span>
-          </div>
-
-          <!-- identity readout -->
-          <div class="px-4 py-3.5 border-b border-[var(--rule)] text-[13px] space-y-1">
-            <p class="text-[var(--color-fg-muted)]"><span class="text-[var(--color-accent)]">▸</span> {c.identity}</p>
-            <p class="text-[var(--color-fg-muted)]"><span class="text-[var(--color-accent)]">▸</span> {c.stack}</p>
-          </div>
-
-          <!-- metric gauges -->
-          <div class="divide-y divide-[var(--rule)]">
-            {c.metrics.map((m, i) => (
-              <div class="px-4 py-3.5 group hover:bg-white/[0.02] transition-colors">
-                <div class="flex items-baseline justify-between gap-3 mb-2">
-                  <span class="text-[10px] uppercase tracking-[0.18em] text-[var(--color-fg-dim)] group-hover:text-[var(--color-fg-muted)] transition-colors">
-                    {m.label}
-                  </span>
-                  <span
-                    class="display text-xl md:text-2xl font-bold text-[var(--color-fg)] tabular-nums"
-                    data-count={m.num}
-                    data-prefix={m.prefix}
-                    data-suffix={m.suffix}
-                  >{m.prefix}{m.num}{m.suffix}</span>
-                </div>
-                <svg viewBox="0 0 100 28" preserveAspectRatio="none" class="w-full h-7 overflow-visible" aria-hidden="true">
-                  <polyline
-                    points={spark(m.series)}
-                    fill="none"
-                    stroke="var(--color-accent)"
-                    stroke-width="1.2"
-                    vector-effect="non-scaling-stroke"
-                    class="spark"
-                    style={`--i:${i}`}
-                    opacity="0.75"
-                  />
-                </svg>
-              </div>
-            ))}
-          </div>
-        </div>
 
         <!-- career record, as a spec sheet: company + the role actually held -->
         {track.length > 0 && (
-          <div class="mt-5 frame p-4">
+          <div class="frame p-4">
             <span class="frame-label">{lang === 'es' ? 'trayectoria' : 'track record'}</span>
             <ul class="space-y-2 mt-1">
               {track.map((r) => (
@@ -234,22 +157,6 @@ const track = jobs.slice(0, 6).map((j) => ({
   </div>
 </section>
 
-<style>
-  /* sparkline draws itself in, staggered per gauge */
-  .spark {
-    stroke-dasharray: 220;
-    stroke-dashoffset: 220;
-    animation: draw 1.5s cubic-bezier(0.2, 0.9, 0.2, 1) forwards;
-    animation-delay: calc(0.35s + var(--i) * 0.12s);
-  }
-  @keyframes draw {
-    to { stroke-dashoffset: 0; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .spark { animation: none; stroke-dashoffset: 0; }
-  }
-</style>
-
 <script>
   // ── typed role cycler ────────────────────────────────────
   const slot = document.getElementById('role-slot');
@@ -273,28 +180,4 @@ const track = jobs.slice(0, 6).map((j) => ({
     }
   }
 
-  // ── count-up on the metric gauges ────────────────────────
-  const counters = document.querySelectorAll<HTMLElement>('[data-count]');
-  if (!reduced && counters.length) {
-    const io = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        const el = entry.target as HTMLElement;
-        io.unobserve(el);
-        const target = Number(el.dataset.count || 0);
-        const pre = el.dataset.prefix || '';
-        const suf = el.dataset.suffix || '';
-        const start = performance.now();
-        const dur = 900;
-        const step = (now: number) => {
-          const p = Math.min((now - start) / dur, 1);
-          const eased = 1 - Math.pow(1 - p, 3);
-          el.textContent = `${pre}${Math.round(target * eased)}${suf}`;
-          if (p < 1) requestAnimationFrame(step);
-        };
-        requestAnimationFrame(step);
-      }
-    }, { threshold: 0.5 });
-    counters.forEach((el) => io.observe(el));
-  }
 </script>

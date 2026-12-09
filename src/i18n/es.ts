@@ -98,8 +98,6 @@ export const es = {
         name: "Sesión Estratégica IA",
         tagline: "Diagnóstico y roadmap en 90 minutos",
         duration: "90 min · Online",
-        price: "250€",
-        price_note: "(deducible del primer proyecto)",
         description: "Una llamada profunda en la que diagnosticamos en qué procesos de tu empresa la IA tiene impacto real, qué automatizaciones tienen ROI inmediato y qué orden seguir. Sales con un plan claro, no con humo.",
         features: [
           "Auditoría exprés de procesos manuales con potencial de automatización",
@@ -107,7 +105,6 @@ export const es = {
           "Roadmap priorizado por impacto/esfuerzo",
           "Recomendaciones de stack (LLMs, herramientas, costes estimados)",
           "Documento PDF resumen con próximos pasos",
-          "Si decides contratar implementación, descuento del 100% sobre este importe",
         ],
         ideal_for: "Fundadores y directores que quieren entender qué hacer con IA antes de invertir.",
         cta_label: "Reservar sesión →",
@@ -119,16 +116,14 @@ export const es = {
         name: "Implementación a Medida",
         tagline: "Agentes IA, chatbots y automatización end-to-end",
         duration: "3 a 8 semanas",
-        price: "desde 6.500€",
-        price_note: "Precio cerrado por entregable · estimación de payback en la propuesta",
-        description: "Diseño y construyo la solución completa: agente IA, asistente conversacional, sistema RAG sobre tus documentos, integración con tus herramientas o automatización de un proceso concreto. Anticipo 50%, entregas quincenales, demo al final de cada sprint.",
+        description: "Diseño y construyo la solución completa: agente IA, asistente conversacional, sistema RAG sobre tus documentos, integración con tus herramientas o automatización de un proceso concreto. Entregas quincenales, demo al final de cada sprint.",
         features: [
           "Discovery + arquitectura técnica documentada",
           "Desarrollo en sprints de 2 semanas con demo cada viernes",
           "Integraciones con tu stack (CRM, ERP, WhatsApp, Slack, Notion, etc.)",
           "Stack moderno: OpenAI, Claude, LangChain, vector DBs, Python/TypeScript",
           "Despliegue, monitorización y documentación incluidos",
-          "30 días de soporte post-entrega sin coste",
+          "30 días de soporte post-entrega incluidos",
         ],
         ideal_for: "Empresas con un proceso concreto que sangra horas o un caso de uso IA validado.",
         cta_label: "Cuéntame tu proyecto →",
@@ -141,8 +136,6 @@ export const es = {
         name: "Soporte & Evolución",
         tagline: "Tu equipo IA fraccional, sin contratar senior",
         duration: "Mensual recurrente",
-        price: "desde 900€/mes",
-        price_note: "Alcance acordado · sin bolsa de horas",
         description: "Una vez en producción, la IA no se mantiene sola. Te acompaño cada mes con mejoras, ajustes de prompts, monitorización de costes, nuevas features y soporte rápido cuando algo se rompe. Cancelas cuando quieras.",
         features: [
           "Alcance mensual acordado (ampliable)",
@@ -160,7 +153,7 @@ export const es = {
     ],
     process: {
       title: "Cómo trabajo",
-      subtitle: "Sin reuniones eternas. Sin email-tag. Sin sorpresas en factura.",
+      subtitle: "Sin reuniones eternas. Sin email-tag.",
       steps: [
         {
           n: "01",
@@ -169,13 +162,13 @@ export const es = {
         },
         {
           n: "02",
-          title: "Propuesta cerrada en 48h",
-          body: "Recibes alcance, entregables, plazos, precio fijo por objetivos y condiciones por escrito. Sin letra pequeña.",
+          title: "Propuesta por escrito en 48h",
+          body: "Recibes alcance, entregables, plazos y condiciones por escrito. Sin letra pequeña.",
         },
         {
           n: "03",
           title: "Sprints de 2 semanas",
-          body: "Anticipo 50%, kickoff, demo cada viernes con avance real. Comunicación por Slack/Loom: cero reuniones de status innecesarias.",
+          body: "Kickoff, demo cada viernes con avance real. Comunicación por Slack/Loom: cero reuniones de status innecesarias.",
         },
         {
           n: "04",
@@ -192,16 +185,12 @@ export const es = {
           a: "Sí. Trabajo en remoto y de forma asíncrona con clientes en toda la UE, UK y LATAM. Factura intracomunitaria si aplica.",
         },
         {
-          q: "¿Por qué precios cerrados y no por horas?",
-          a: "Cobrarte por horas me incentiva a tardar más. Cobrarte por resultado nos alinea: terminamos antes, ambos ganamos. Es mejor para ti y mejor para mí.",
-        },
-        {
           q: "¿Puedo contratarte solo para el mantenimiento?",
           a: "Sí. El paquete 03 cubre el mantenimiento y la evolución de lo que ya tienes en producción, con un alcance mensual acordado. Si crece, lo ajustamos.",
         },
         {
           q: "¿Qué pasa si no estoy contento con el resultado?",
-          a: "Si al cierre del primer sprint no ves valor claro, te devuelvo el anticipo y cerramos. Sin drama.",
+          a: "Si al cierre del primer sprint no ves valor claro, lo dejamos ahí, sin compromiso. Sin drama.",
         },
         {
           q: "¿Firmas NDA?",
@@ -324,10 +313,6 @@ export const es = {
   faq_teaser: {
     items: [
       {
-        q: "¿Cuánto cuesta empezar?",
-        a: "La sesión estratégica cuesta 250€ (deducibles si contratas después). Una implementación estándar arranca en 6.500€ con precio cerrado por entregable — sin sorpresas."
-      },
-      {
         q: "¿Cuánto tardas en entregar?",
         a: "La sesión estratégica son 90 minutos con un PDF resumen en 48h. Las implementaciones se entregan en sprints quincenales, típicamente 3–8 semanas según alcance."
       },
@@ -337,7 +322,7 @@ export const es = {
       },
       {
         q: "¿Y si no estoy contento con el resultado?",
-        a: "Si al cierre del primer sprint no ves valor claro, devuelvo el anticipo y cerramos. Sin drama."
+        a: "Si al cierre del primer sprint no ves valor claro, lo dejamos ahí, sin compromiso. Sin drama."
       },
     ]
   }
