@@ -24,4 +24,4 @@ pnpm-debug.log*
 .idea/
 
 # Claude Code local config
-.claude/
+.claude/settings.local.json

@@ -1,0 +1,33 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run check)",
+      "Bash(npm run build)",
+      "Bash(infisical run -- npm run smoke)",
+      "Bash(git diff:*)",
+      "Bash(git status:*)",
+      "Bash(git log:*)"
+    ],
+    "ask": [
+      "mcp__supabase-portfolio__execute_sql"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.production)"
+    ]
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/verify.sh",
+            "timeout": 180,
+            "statusMessage": "Gate: astro check + build..."
+          }
+        ]
+      }
+    ]
+  }
+}
