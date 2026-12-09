@@ -25,3 +25,6 @@ pnpm-debug.log*
 
 # Claude Code local config
 .claude/settings.local.json
+
+.env.*
+!.env.example

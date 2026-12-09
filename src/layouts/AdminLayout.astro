@@ -10,8 +10,9 @@ const pathname = Astro.url.pathname;
 const navItems = [
   { href: '/admin', label: 'Dashboard', icon: '◈' },
   { href: '/admin/posts', label: 'Blog Posts', icon: '◻' },
+  { href: '/admin/comments', label: 'Comments', icon: '❝' },
   { href: '/admin/projects', label: 'Projects', icon: '⬡' },
-  { href: '/admin/profile', label: 'Profile', icon: '○' },
+  { href: '/admin/texts', label: 'Texts', icon: '○' },
   { href: '/admin/skills', label: 'Skills', icon: '◇' },
   { href: '/admin/experience', label: 'Experience', icon: '◑' },
 ];
@@ -37,7 +38,7 @@ const navItems = [
       --text: #94a3b8;
       --text-strong: #e2e8f0;
       --text-muted: #3d4e6b;
-      --accent: #22d3ee;
+      --accent: #a9c8ea;
       --accent-dim: rgba(34, 211, 238, 0.08);
       --danger: #f87171;
       --success: #4ade80;
@@ -357,7 +358,7 @@ const navItems = [
 
     /* ── Buttons ── */
     .btn-primary {
-      background: linear-gradient(135deg, #0891b2 0%, #22d3ee 100%);
+      background: linear-gradient(135deg, #0891b2 0%, #a9c8ea 100%);
       color: #fff;
       border: none;
       padding: 9px 22px;

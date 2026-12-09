@@ -1,5 +1,6 @@
 ---
 import AdminLayout from '../../../layouts/AdminLayout.astro';
+import PostEditorEnhancements from '../../../components/PostEditorEnhancements.astro';
 import { createSupabaseAdmin, db, estimateReadingTime, slugify } from '../../../lib/supabase';
 
 const { id } = Astro.params;
@@ -114,4 +115,5 @@ if (fetchError || !post) return Astro.redirect('/admin/posts');
       </div>
     </form>
   </div>
+  <PostEditorEnhancements />
 </AdminLayout>

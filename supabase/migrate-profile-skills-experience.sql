@@ -82,7 +82,7 @@ CREATE TRIGGER trg_experience_updated_at BEFORE UPDATE ON portfolio.experience_j
 INSERT INTO portfolio.profile (key, value, lang) VALUES
   ('tagline',  'Physicist | Machine Learning Engineer | GenAI Specialist', 'en'),
   ('role',     'Senior Data Scientist & Physicist', 'en'),
-  ('bio_p1',   '<span class=''text-cyan-400 font-bold''>M.Sc. in Advanced Physics (Computational Physics).</span> Specialized in Generative AI models for synthetic hadronic particle simulations, exploring diffusion models and invertible neural networks (INNs) for high-energy physics applications.', 'en'),
+  ('bio_p1',   '<span class=''text-accent font-bold''>M.Sc. in Advanced Physics (Computational Physics).</span> Specialized in Generative AI models for synthetic hadronic particle simulations, exploring diffusion models and invertible neural networks (INNs) for high-energy physics applications.', 'en'),
   ('bio_p2',   'Currently working as a <strong class=''text-white''>Senior Data Scientist at CoverWallet (Aon)</strong>, leveraging large-scale data analysis, LLM-based applications, and machine learning to enhance decision-making and automation in complex environments.', 'en')
 ON CONFLICT (key, lang) DO NOTHING;
 

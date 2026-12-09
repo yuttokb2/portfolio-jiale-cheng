@@ -1,13 +1,53 @@
 ---
+// Shares the site's design tokens and Tailwind so the blog is not a second website.
+import '../styles/global.css';
+import CommandPalette from '../components/CommandPalette';
+import { getTexts } from '../lib/texts';
+
 interface Props {
   title: string;
   description?: string;
   publishedAt?: string;
+  modifiedAt?: string;
   readingTime?: number;
+  slug?: string;
 }
 
-const { title, description, publishedAt, readingTime } = Astro.props;
+const { title, description, publishedAt, modifiedAt, readingTime, slug } = Astro.props;
 const isPost = !!publishedAt;
+const paletteCopy = (await getTexts(Astro.locals, 'en')).ui.commandPalette;
+
+const SITE = 'https://jialecheng.es';
+const pathname = Astro.url.pathname;
+const canonical = new URL(pathname, SITE).toString();
+const ogImage = new URL('/images/profile.jpeg', SITE).toString();
+const finalDesc = description || (isPost
+  ? `${title} — Article by Jiale Cheng`
+  : 'Articles on AI, machine learning, agents, and automation by Jiale Cheng.');
+
+const jsonLd: Record<string, unknown>[] = [];
+if (isPost) {
+  jsonLd.push({
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: title,
+    description: finalDesc,
+    image: ogImage,
+    datePublished: publishedAt,
+    dateModified: modifiedAt || publishedAt,
+    author: { '@type': 'Person', name: 'Jiale Cheng', url: SITE },
+    publisher: { '@type': 'Person', name: 'Jiale Cheng', url: SITE },
+    mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
+  });
+  jsonLd.push({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Blog', item: `${SITE}/blog/` },
+      { '@type': 'ListItem', position: 2, name: title, item: canonical },
+    ],
+  });
+}
 ---
 
 <!doctype html>
@@ -15,33 +55,62 @@ const isPost = !!publishedAt;
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content={description || 'Blog — Jiale Cheng'} />
   <title>{title} — Jiale Cheng</title>
+  <meta name="description" content={finalDesc} />
+  <link rel="canonical" href={canonical} />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content={isPost ? 'article' : 'website'} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={finalDesc} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogImage} />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:site_name" content="Jiale Cheng" />
+  {publishedAt && <meta property="article:published_time" content={publishedAt} />}
+  {modifiedAt && <meta property="article:modified_time" content={modifiedAt} />}
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={title} />
+  <meta name="twitter:description" content={finalDesc} />
+  <meta name="twitter:image" content={ogImage} />
+
+  {jsonLd.map(schema => (
+    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+  ))}
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400..800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark-dimmed.min.css" />
 
   <style is:global>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+    /* Remapped onto the site palette — the ~800 lines of prose CSS below
+       all read these vars, so the blog follows the redesign automatically. */
     :root {
-      --bg: #07090f;
-      --bg-card: #0d1220;
-      --bg-code: #060810;
-      --border: rgba(255,255,255,0.06);
-      --border-hover: rgba(34,211,238,0.3);
-      --text: #94a3b8;
-      --text-strong: #e2e8f0;
-      --text-muted: #475569;
-      --accent: #22d3ee;
-      --accent-dim: rgba(34,211,238,0.12);
-      --font-sans: 'Inter', system-ui, sans-serif;
-      --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+      --bg: #15161b;
+      --bg-card: #101011;
+      --bg-code: #0d0d0e;
+      --border: rgba(255,255,255,0.07);
+      --border-hover: rgba(169,200,234,0.34);
+      --text: #8a8a82;
+      --text-strong: #e8e8e3;
+      --text-muted: #55554e;
+      --accent: #a9c8ea;
+      --accent-dim: rgba(169,200,234,0.12);
+      --font-sans: 'IBM Plex Mono', ui-monospace, monospace;
+      --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+      --font-display: 'Martian Mono', ui-monospace, monospace;
     }
 
-    html { font-size: 18px; }
+    /* 17px: long-form still reads bigger than the marketing pages,
+       without inflating every rem-based Tailwind utility on this layout. */
+    html { font-size: 17px; }
+
+    h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.03em; }
 
     body {
       background: var(--bg);
@@ -77,7 +146,7 @@ const isPost = !!publishedAt;
       width: 500px;
       height: 500px;
       border-radius: 50%;
-      background: #22d3ee;
+      background: #a9c8ea;
       opacity: 0.05;
       filter: blur(120px);
     }
@@ -115,7 +184,7 @@ const isPost = !!publishedAt;
       top: 0; left: 0;
       width: 0%;
       height: 2px;
-      background: linear-gradient(90deg, #22d3ee, #818cf8);
+      background: linear-gradient(90deg, #a9c8ea, #818cf8);
       z-index: 100;
       transition: width 0.1s linear;
     }
@@ -559,7 +628,7 @@ const isPost = !!publishedAt;
       width: 48px;
       height: 48px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #22d3ee, #818cf8);
+      background: linear-gradient(135deg, #a9c8ea, #818cf8);
       flex-shrink: 0;
       display: flex;
       align-items: center;
@@ -675,7 +744,7 @@ const isPost = !!publishedAt;
       border-radius: 999px;
       background: rgba(251,191,36,0.1);
       border: 1px solid rgba(251,191,36,0.25);
-      color: #fbbf24;
+      color: #e8cfa4;
       letter-spacing: 0.06em;
       text-transform: uppercase;
     }
@@ -688,7 +757,7 @@ const isPost = !!publishedAt;
       padding: 8px 16px;
       font-family: var(--font-mono);
       font-size: 0.72rem;
-      color: #fbbf24;
+      color: #e8cfa4;
       margin-bottom: 20px;
     }
 
@@ -739,6 +808,54 @@ const isPost = !!publishedAt;
       .list-hero { padding: 40px 14px 28px; }
       .posts-grid { padding: 0 14px 48px; }
     }
+
+    /* ─── Engagement: likes, reader count, comments ─── */
+    .pe { margin-top: 48px; padding-top: 28px; border-top: 1px solid var(--border); }
+    .pe-bar { display: flex; align-items: center; gap: 14px; margin-bottom: 32px; }
+    .pe-like {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 16px; border-radius: 999px;
+      background: transparent; border: 1px solid var(--border);
+      color: var(--text); font: inherit; font-size: 0.86rem; cursor: pointer;
+      transition: border-color .25s, color .25s, background .25s;
+    }
+    .pe-like:hover:not(:disabled) { border-color: var(--border-hover); color: var(--text-strong); }
+    .pe-like.is-on { color: var(--accent); border-color: var(--border-hover); background: var(--accent-dim); }
+    .pe-like:disabled { opacity: .5; cursor: default; }
+    .pe-views { font-size: 0.8rem; color: var(--text-muted); }
+
+    .pe-title { font-size: 1.15rem; color: var(--text-strong); margin-bottom: 16px; }
+    .pe-count {
+      font-size: 0.75rem; color: var(--text-muted);
+      border: 1px solid var(--border); border-radius: 999px; padding: 1px 9px; margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .pe-form { display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; }
+    .pe-input {
+      width: 100%; padding: 10px 13px; border-radius: 10px;
+      background: var(--bg-card); border: 1px solid var(--border);
+      color: var(--text-strong); font: inherit; font-size: 0.88rem;
+    }
+    .pe-input:focus { outline: none; border-color: var(--border-hover); }
+    .pe-textarea { resize: vertical; min-height: 84px; line-height: 1.6; }
+    .pe-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .pe-hint { font-size: 0.74rem; color: var(--text-muted); }
+    .pe-submit {
+      padding: 9px 18px; border-radius: 10px; border: none;
+      background: var(--accent); color: #15161b; font: inherit; font-size: 0.84rem;
+      font-weight: 600; cursor: pointer; transition: opacity .2s;
+    }
+    .pe-submit:disabled { opacity: .45; cursor: default; }
+    .pe-error { font-size: 0.8rem; color: #e69a95; }
+
+    .pe-list { list-style: none; display: flex; flex-direction: column; gap: 18px; }
+    .pe-empty { font-size: 0.85rem; color: var(--text-muted); }
+    .pe-item { padding: 14px 16px; border-radius: 12px; background: var(--bg-card); border: 1px solid var(--border); }
+    .pe-meta { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+    .pe-author { font-size: 0.86rem; font-weight: 600; color: var(--text-strong); }
+    .pe-date { font-size: 0.72rem; color: var(--text-muted); }
+    .pe-body { font-size: 0.88rem; line-height: 1.65; color: var(--text); white-space: pre-wrap; }
   </style>
 </head>
 <body>
@@ -757,13 +874,14 @@ const isPost = !!publishedAt;
   <header class="blog-nav">
     <div class="blog-nav-inner">
       <a href="/" class="nav-logo">
-        jiale<span>.</span>dev
+        <span>~</span>/jiale
       </a>
       <nav class="nav-links">
         {isPost && (
           <a href="/blog/" class="nav-back">← Blog</a>
         )}
-        <a href="/en" class="nav-portfolio">Portfolio</a>
+        {/* "/" resolves to the reader's own language, so nobody gets stranded in English */}
+        <a href="/" class="nav-portfolio">Portfolio</a>
       </nav>
     </div>
   </header>
@@ -774,13 +892,27 @@ const isPost = !!publishedAt;
 
   <footer class="blog-footer">
     <div class="blog-footer-inner">
-      <a href="/en">← Portfolio</a>
+      <a href="/">← Portfolio</a>
       <span class="sep">·</span>
       <a href="/blog/">All posts</a>
+      <span class="sep">·</span>
+      <a href="/es">ES</a>
+      <span class="sep">·</span>
+      <a href="/en">EN</a>
+      <span class="sep">·</span>
+      <button data-cmdk class="cmdk-trigger">⌘K</button>
       <span class="sep">·</span>
       <span class="copy">© {new Date().getFullYear()} Jiale Cheng</span>
     </div>
   </footer>
+
+  <CommandPalette
+    client:idle
+    lang="en"
+    copy={paletteCopy}
+    ctaHref="https://cal.com/jiale-cheng-fgvthq"
+    email="yuttokb2@gmail.com"
+  />
 
   <!-- Mouse spotlight -->
   <script>

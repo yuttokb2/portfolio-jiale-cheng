@@ -1,0 +1,220 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getTexts } from '../../lib/texts';
+
+const { services } = await getTexts(Astro.locals, 'en');
+const { hero, packages, process, faq, cta } = services;
+
+const accentMap: Record<string, { ring: string; text: string; glow: string; chip: string }> = {
+  cyan:    { ring: 'ring-accent/30',    text: 'text-accent',    glow: 'from-accent/40 to-blue-500/20',    chip: 'bg-accent/10 text-accent border-accent/30' },
+  purple:  { ring: 'ring-accent-2/40',  text: 'text-accent-2',  glow: 'from-accent-2/50 to-pink-500/20',  chip: 'bg-accent-2/10 text-accent-2 border-accent-2/30' },
+  emerald: { ring: 'ring-accent/30', text: 'text-accent', glow: 'from-accent/40 to-accent/20', chip: 'bg-accent/10 text-accent border-accent/30' },
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.items.map((it: any) => ({
+    '@type': 'Question',
+    name: it.q,
+    acceptedAnswer: { '@type': 'Answer', text: it.a },
+  })),
+};
+
+const serviceSchemas = packages.map((pkg: any) => ({
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: pkg.name,
+  description: pkg.description,
+  provider: { '@type': 'Person', name: 'Jiale Cheng', url: 'https://jialecheng.es/en' },
+  areaServed: ['ES', 'EU', 'UK', 'LATAM'],
+}));
+
+const breadcrumb = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://jialecheng.es/en' },
+    { '@type': 'ListItem', position: 2, name: 'Services', item: 'https://jialecheng.es/en/services' },
+  ],
+};
+---
+
+<Layout
+  title={services.meta_title}
+  lang="en"
+  description={services.meta_desc}
+  altEs="/es/servicios"
+  altEn="/en/services"
+  jsonLd={[faqSchema, ...serviceSchemas, breadcrumb]}
+>
+
+  <main class="relative w-full pt-28 md:pt-36 pb-24 px-4">
+
+    <!-- Hero -->
+    <section class="max-w-5xl mx-auto text-center">
+      <div class="fade-up inline-flex items-center gap-2 mb-6 px-4 py-1.5 rounded-full border border-accent/30 bg-accent/[0.08] backdrop-blur-sm">
+        <span class="text-accent text-xs font-mono tracking-widest uppercase">{hero.eyebrow}</span>
+      </div>
+
+      <h1 class="fade-up text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tighter mb-5">
+        <span class="bg-clip-text text-transparent bg-gradient-to-r from-white via-accent to-accent animate-gradient-x">
+          {hero.title}
+        </span>
+      </h1>
+
+      <p class="fade-up text-slate-300 text-base md:text-lg leading-relaxed max-w-3xl mx-auto mb-4">
+        {hero.subtitle}
+      </p>
+
+      <p class="fade-up text-accent text-xs md:text-sm font-mono uppercase tracking-widest">
+        {hero.modality}
+      </p>
+    </section>
+
+    <!-- Packages -->
+    <section class="max-w-7xl mx-auto mt-20 md:mt-28">
+      <div class="grid md:grid-cols-3 gap-6 md:gap-8">
+        {packages.map((pkg: any) => {
+          const a = accentMap[pkg.accent] ?? accentMap.cyan;
+          const featured = !!pkg.featured;
+          return (
+            <div class={`fade-up relative group ${featured ? 'md:-translate-y-3' : ''}`}>
+              <div class={`absolute -inset-px bg-gradient-to-br ${a.glow} rounded-lg blur-md opacity-50 group-hover:opacity-100 transition duration-700`}></div>
+              <div class={`relative h-full flex flex-col bg-[#15161b]/95 ring-1 ${featured ? a.ring + ' ring-2' : 'ring-slate-800/60'} rounded-lg p-6 md:p-8 shadow-2xl`}>
+
+                {featured && (
+                  <div class={`absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full text-[10px] font-mono uppercase tracking-widest border ${a.chip}`}>
+                    Most popular
+                  </div>
+                )}
+
+                <div class="flex items-baseline justify-between mb-2">
+                  <span class={`text-xs font-mono ${a.text}`}>{pkg.tier}</span>
+                  <span class="text-[10px] font-mono uppercase tracking-widest text-slate-500">{pkg.duration}</span>
+                </div>
+
+                <h3 class="text-2xl md:text-3xl font-extrabold tracking-tight text-white mb-1">{pkg.name}</h3>
+                <p class={`text-sm ${a.text} mb-5`}>{pkg.tagline}</p>
+
+                <p class="text-slate-300 text-sm leading-relaxed mb-5">{pkg.description}</p>
+
+                <ul class="space-y-2.5 mb-6 flex-grow">
+                  {pkg.features.map((f: string) => (
+                    <li class="flex items-start gap-2.5 text-sm text-slate-300">
+                      <svg class={`shrink-0 w-4 h-4 mt-0.5 ${a.text}`} viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M16.704 5.29a1 1 0 010 1.42l-8 8a1 1 0 01-1.42 0l-4-4a1 1 0 011.42-1.42L8 12.585l7.29-7.295a1 1 0 011.414 0z" clip-rule="evenodd" />
+                      </svg>
+                      <span>{f}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div class="mb-5 pb-5 border-t border-slate-800/70 pt-4">
+                  <p class="text-[10px] font-mono uppercase tracking-widest text-slate-500 mb-1">Ideal if</p>
+                  <p class="text-xs text-slate-400 leading-relaxed">{pkg.ideal_for}</p>
+                </div>
+
+                <a
+                  href={pkg.cta_href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class={`block text-center px-5 py-3 rounded-full text-sm font-bold transition-all ${featured
+                    ? 'bg-white text-black hover:scale-[1.02] shadow-[0_0_20px_rgba(255,255,255,0.2)] hover:shadow-[0_0_30px_rgba(255,255,255,0.4)]'
+                    : 'border border-slate-700 text-slate-200 hover:text-white hover:border-accent/60 bg-slate-900/40 hover:bg-accent/20'
+                  }`}
+                >
+                  {pkg.cta_label}
+                </a>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+
+    <!-- Process -->
+    <section class="max-w-5xl mx-auto mt-28 md:mt-36">
+      <div class="text-center mb-12 md:mb-16">
+        <h2 class="fade-up text-3xl md:text-5xl font-extrabold tracking-tighter mb-4">
+          <span class="bg-clip-text text-transparent bg-gradient-to-r from-white to-accent">
+            {process.title}
+          </span>
+        </h2>
+        <p class="fade-up text-slate-400 text-base md:text-lg max-w-2xl mx-auto">{process.subtitle}</p>
+      </div>
+
+      <ol class="grid sm:grid-cols-2 gap-5 md:gap-6">
+        {process.steps.map((step: any) => (
+          <li class="fade-up relative group">
+            <div class="absolute -inset-px bg-gradient-to-br from-accent/30 to-accent-2/20 rounded-lg blur opacity-0 group-hover:opacity-100 transition duration-700"></div>
+            <div class="relative bg-[#15161b]/90 ring-1 ring-slate-800/60 rounded-lg p-6 h-full hover:ring-accent/40 transition-all">
+              <div class="font-mono text-3xl font-extrabold text-accent/40 mb-2">{step.n}</div>
+              <h3 class="text-white font-bold text-base md:text-lg mb-2">{step.title}</h3>
+              <p class="text-slate-400 text-sm leading-relaxed">{step.body}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <!-- FAQ -->
+    <section class="max-w-3xl mx-auto mt-28 md:mt-36">
+      <h2 class="fade-up text-3xl md:text-5xl font-extrabold tracking-tighter text-center mb-12 md:mb-14">
+        <span class="bg-clip-text text-transparent bg-gradient-to-r from-white to-accent">
+          {faq.title}
+        </span>
+      </h2>
+      <div class="space-y-3">
+        {faq.items.map((item: any) => (
+          <details class="fade-up group bg-[#15161b]/80 ring-1 ring-slate-800/60 rounded-lg overflow-hidden hover:ring-accent/30 transition-all">
+            <summary class="flex items-center justify-between gap-4 px-5 md:px-6 py-4 cursor-pointer list-none">
+              <span class="text-white font-semibold text-sm md:text-base">{item.q}</span>
+              <svg class="shrink-0 w-5 h-5 text-accent transition-transform group-open:rotate-45" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clip-rule="evenodd" />
+              </svg>
+            </summary>
+            <div class="px-5 md:px-6 pb-5 text-slate-400 text-sm leading-relaxed border-t border-slate-800/50 pt-4">
+              {item.a}
+            </div>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="max-w-4xl mx-auto mt-28 md:mt-36">
+      <div class="fade-up relative">
+        <div class="absolute -inset-1 bg-gradient-to-r from-accent/30 via-blue-500/20 to-accent-2/30 rounded-lg blur-lg opacity-70"></div>
+        <div class="relative bg-[#15161b]/95 ring-1 ring-accent/30 rounded-lg p-8 md:p-14 text-center shadow-2xl">
+          <h2 class="text-3xl md:text-5xl font-extrabold tracking-tighter mb-4">
+            <span class="bg-clip-text text-transparent bg-gradient-to-r from-white via-accent to-accent animate-gradient-x">
+              {cta.title}
+            </span>
+          </h2>
+          <p class="text-slate-300 text-base md:text-lg max-w-2xl mx-auto mb-8">
+            {cta.subtitle}
+          </p>
+          <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center items-center">
+            <a
+              href="https://cal.com/jiale-cheng-fgvthq"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="w-full sm:w-auto px-7 py-3.5 rounded-full bg-white text-black font-bold hover:scale-105 transition-transform shadow-[0_0_20px_rgba(255,255,255,0.2)] hover:shadow-[0_0_30px_rgba(255,255,255,0.4)] text-sm"
+            >
+              {cta.btn_primary}
+            </a>
+            <a
+              href="mailto:yuttokb2@gmail.com?subject=Freelance%20project%20-%20"
+              class="w-full sm:w-auto px-7 py-3.5 rounded-full border border-slate-700 text-slate-300 hover:text-accent hover:border-accent/60 transition-all bg-slate-900/40 hover:bg-accent/20 text-sm"
+            >
+              {cta.btn_secondary}
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+</Layout>

@@ -20,8 +20,12 @@ Secrets live in Infisical. Never read or create `.env`; never print secret value
 
 ## Rules
 - Data access always `db(client).from(...)` (schema `portfolio`), never bare `.from`.
+  Exception: public cacheable reads (`lib/texts.ts`, `/llms.txt`) use `publicClient()` (no cookies, 1.5s timeout).
 - `createSupabaseAdmin()` (service key) only in server code; never in islands.
-- User-facing text: add to BOTH `en.ts` and `es.ts`.
+- User-facing text never inline: page copy in `src/i18n/{es,en}.ts`, component copy in `src/i18n/ui/<section>.ts`
+  (`{ en, es }`, same shape, register in `ui/index.ts`). Read with `await getTexts(Astro.locals, lang)`;
+  islands get it as a `copy` prop. Owner edits it live in `/admin/texts` (overrides in `portfolio.profile`).
+- Admin checks use `isOwner(user)` (`src/lib/auth.ts`), never just "is logged in".
 - Schema change = new `supabase/<date>-<name>.sql` + ask before applying.
 - Islands (`.tsx`) only where interaction needs JS; static stuff stays `.astro`.
 

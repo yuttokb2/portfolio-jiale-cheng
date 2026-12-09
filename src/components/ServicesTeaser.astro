@@ -1,0 +1,121 @@
+---
+import { getTexts } from '../lib/texts';
+interface Props {
+  lang: 'en' | 'es';
+  ctaHref: string;
+}
+const { lang, ctaHref } = Astro.props;
+
+const t = await getTexts(Astro.locals, lang);
+const c = t.ui.servicesTeaser;
+// Visual-only data per card, matched by index to t.services.packages.
+const looks = [{ accent: '#a9c8ea' }, { accent: '#818cf8', featured: true }, { accent: '#6ee7b7' }];
+const packages = t.services.packages.slice(0, looks.length).map((p, i) => ({
+  tier: p.tier,
+  name: p.name,
+  tagline: p.tagline,
+  features: p.features.slice(0, 4),
+  // services page labels carry a trailing arrow; the card draws its own icon.
+  cta: p.cta_label.replace(/\s*→\s*$/, ''),
+  ...looks[i],
+}));
+const allHref = lang === 'es' ? '/es/servicios' : '/en/services';
+---
+
+<section id="services" class="relative py-20 md:py-28 px-4">
+  <div class="max-w-6xl mx-auto">
+    <div class="text-center max-w-2xl mx-auto mb-12 md:mb-16">
+      <p class="reveal text-[11px] font-mono uppercase tracking-widest text-accent/80 mb-3">
+        {c.eyebrow}
+      </p>
+      <h2 class="reveal delay-1 text-3xl md:text-5xl font-bold tracking-tight text-gradient mb-4">
+        {c.title}
+      </h2>
+      <p class="reveal delay-2 text-white/55 text-sm md:text-base">
+        {c.sub}
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5">
+      {packages.map((pkg, i) => {
+        const featured = pkg.featured;
+        return (
+          <div
+            class={`reveal relative ${featured ? 'md:-translate-y-3 md:scale-[1.02]' : ''}`}
+            style={`transition-delay:${i * 0.08}s`}
+          >
+            {featured && (
+              <div class="absolute -top-3 left-1/2 -translate-x-1/2 z-10 px-3 py-1 rounded-full text-[10px] font-mono uppercase tracking-widest bg-white text-black">
+                {c.mostPopular}
+              </div>
+            )}
+            <div
+              class="relative h-full rounded-lg p-6 md:p-7 lift shine flex flex-col overflow-hidden"
+              style={`background: ${featured ? 'linear-gradient(180deg, rgba(129,140,248,0.08) 0%, rgba(10,12,18,0.6) 100%)' : 'linear-gradient(180deg, rgba(255,255,255,0.025) 0%, rgba(255,255,255,0.005) 100%)'}; border: 1px solid ${featured ? 'rgba(129,140,248,0.30)' : 'rgba(255,255,255,0.08)'};`}
+            >
+              {featured && (
+                <div class="absolute -top-12 -right-12 w-40 h-40 rounded-full blur-3xl opacity-50 pointer-events-none" style="background: rgba(129,140,248,0.30);"></div>
+              )}
+
+              {/* tier */}
+              <div class="flex items-center justify-between mb-5">
+                <span
+                  class="inline-flex items-center justify-center w-9 h-9 rounded-lg text-sm font-mono font-bold"
+                  style={`background: ${pkg.accent}1A; color: ${pkg.accent}; border: 1px solid ${pkg.accent}40;`}
+                >
+                  {pkg.tier}
+                </span>
+                <span class="text-[10px] font-mono uppercase tracking-widest text-white/40">
+                  {featured ? c.flagship : c.starter}
+                </span>
+              </div>
+
+              <h3 class="text-lg md:text-xl font-semibold text-white leading-snug mb-1">
+                {pkg.name}
+              </h3>
+              <p class="text-sm text-white/50 mb-5">
+                {pkg.tagline}
+              </p>
+
+              <ul class="space-y-2.5 mb-6 flex-grow">
+                {pkg.features.map((feat) => (
+                  <li class="flex items-start gap-2.5 text-[13px] text-white/70">
+                    <svg class="w-3.5 h-3.5 mt-0.5 shrink-0" viewBox="0 0 16 16" fill="none" stroke={pkg.accent} stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M3 8l3.5 3.5L13 5"/>
+                    </svg>
+                    <span class="leading-relaxed">{feat}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <a
+                href={ctaHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all"
+                style={`background: ${featured ? '#fff' : 'rgba(255,255,255,0.04)'}; color: ${featured ? '#000' : '#fff'}; border: 1px solid ${featured ? '#fff' : 'rgba(255,255,255,0.10)'};`}
+              >
+                {pkg.cta}
+                <svg class="w-3 h-3" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 6h6M6 3l3 3-3 3"/>
+                </svg>
+              </a>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+
+    <div class="reveal mt-10 text-center">
+      <a
+        href={allHref}
+        class="group inline-flex items-center gap-1.5 text-sm text-white/55 hover:text-accent font-mono transition-colors"
+      >
+        {c.seeAll}
+        <svg class="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 6h6M6 3l3 3-3 3"/>
+        </svg>
+      </a>
+    </div>
+  </div>
+</section>

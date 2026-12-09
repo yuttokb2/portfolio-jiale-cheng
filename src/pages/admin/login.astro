@@ -1,15 +1,26 @@
 ---
 // If already logged in, redirect to admin
 import { createSupabaseClient } from '../../lib/supabase';
+import { isOwner, findOwnerSetup } from '../../lib/auth';
 
 const supabase = createSupabaseClient(Astro.request, Astro.cookies);
 const { data: { user } } = await supabase.auth.getUser();
-if (user) return Astro.redirect('/admin');
+if (isOwner(user)) return Astro.redirect('/admin');
+
+// First run (dev server only): no master account yet -> show the sign-up form instead.
+let setup = false;
+if (import.meta.env.DEV && ['localhost', '127.0.0.1', '[::1]'].includes(Astro.url.hostname)) {
+  try { setup = !(await findOwnerSetup()).hasOwner; } catch { /* no service key: plain login */ }
+}
 
 const error = Astro.url.searchParams.get('error');
 const errorMessages: Record<string, string> = {
   invalid_credentials: 'Invalid email or password.',
+  not_allowed: 'This account has no admin access.',
   server_error: 'Server error. Please try again.',
+  weak_password: 'Password must be at least 12 characters.',
+  mismatch: 'Passwords do not match.',
+  owner_exists: 'A master account already exists. Sign in.',
 };
 ---
 
@@ -43,7 +54,7 @@ const errorMessages: Record<string, string> = {
       font-family: 'Courier New', monospace;
       font-size: 1.1rem;
       font-weight: 700;
-      color: #22d3ee;
+      color: #a9c8ea;
       margin-bottom: 28px;
       display: block;
       text-align: center;
@@ -100,6 +111,7 @@ const errorMessages: Record<string, string> = {
       font-size: 0.8rem;
       margin-bottom: 18px;
     }
+    .hint { font-size: 0.8rem; color: #94a3b8; line-height: 1.5; margin-bottom: 18px; }
     .back {
       display: block;
       text-align: center;
@@ -109,27 +121,43 @@ const errorMessages: Record<string, string> = {
       text-decoration: none;
       font-family: 'Courier New', monospace;
     }
-    .back:hover { color: #22d3ee; }
+    .back:hover { color: #a9c8ea; }
   </style>
 </head>
 <body>
   <div class="card">
     <span class="logo">JC.admin</span>
-    <h1>Sign in</h1>
+    <h1>{setup ? 'Create master account' : 'Sign in'}</h1>
 
     {error && (
       <div class="error">{errorMessages[error] ?? 'An error occurred.'}</div>
     )}
 
-    <form action="/api/auth/login" method="POST">
-      <label for="email">Email</label>
-      <input type="email" id="email" name="email" required autocomplete="email" />
+    {setup ? (
+      <form action="/api/auth/setup" method="POST">
+        <p class="hint">First run: this account becomes the only admin. If the email already has an account, it is promoted and its password replaced.</p>
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" required autocomplete="email" />
 
-      <label for="password">Password</label>
-      <input type="password" id="password" name="password" required autocomplete="current-password" />
+        <label for="password">Password (12+ chars)</label>
+        <input type="password" id="password" name="password" required minlength="12" autocomplete="new-password" />
 
-      <button type="submit">Sign in →</button>
-    </form>
+        <label for="confirm">Repeat password</label>
+        <input type="password" id="confirm" name="confirm" required minlength="12" autocomplete="new-password" />
+
+        <button type="submit">Create master account →</button>
+      </form>
+    ) : (
+      <form action="/api/auth/login" method="POST">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" required autocomplete="email" />
+
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required autocomplete="current-password" />
+
+        <button type="submit">Sign in →</button>
+      </form>
+    )}
 
     <a href="/en" class="back">← Back to portfolio</a>
   </div>

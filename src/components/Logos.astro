@@ -1,0 +1,45 @@
+---
+import { getTexts } from '../lib/texts';
+interface Props {
+  lang: 'en' | 'es';
+}
+const { lang } = Astro.props;
+
+const c = (await getTexts(Astro.locals, lang)).ui.logos;
+
+// Only companies corroborated by the experience record or the bio.
+// `note` indexes c.notes (the actual relationship) so nothing here can be read as a client win.
+const orgs = [
+  { name: 'CoverWallet (Aon)', note: 0 },
+  { name: 'ThetaRay',          note: 1 },
+  { name: 'InsudPharma',       note: 2 },
+  { name: 'Management Solutions', note: 3 },
+  { name: 'Santander',         note: 4 },
+  { name: 'Ironhack',          note: 5 },
+];
+---
+
+<section class="relative py-14 md:py-20">
+  <div class="max-w-6xl mx-auto px-5 sm:px-6">
+
+    <div class="mb-8 max-w-2xl">
+      <p class="reveal eyebrow mb-3">{c.eyebrow}</p>
+      <h2 class="reveal delay-1 display text-xl md:text-2xl font-semibold text-[var(--color-fg)] mb-2">
+        {c.title}
+      </h2>
+      <p class="reveal delay-2 text-[13px] text-[var(--color-fg-muted)] leading-relaxed">
+        {c.sub}
+      </p>
+    </div>
+
+    <div class="reveal delay-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-[var(--rule)] border border-[var(--rule)]">
+      {orgs.map((o) => (
+        <div class="bg-[var(--color-bg)] px-4 py-3.5 hover:bg-[var(--color-bg-elev)] transition-colors">
+          <p class="text-[14px] text-[var(--color-fg)]">{o.name}</p>
+          <p class="text-[11px] text-[var(--color-fg-dim)] mt-0.5">{c.notes[o.note]}</p>
+        </div>
+      ))}
+    </div>
+
+  </div>
+</section>

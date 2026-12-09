@@ -1,0 +1,224 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import { createSupabaseAdmin, db } from '../../../lib/supabase';
+import { Marked } from 'marked';
+import { markedHighlight } from 'marked-highlight';
+import hljs from 'highlight.js';
+
+const { slug } = Astro.params;
+if (!slug) return Astro.redirect('/en/projects');
+
+const admin = createSupabaseAdmin();
+const { data: project, error } = await db(admin)
+  .from('projects')
+  .select('*')
+  .eq('slug', slug)
+  .single();
+
+if (error || !project) {
+  return new Response(null, { status: 404, statusText: 'Project not found' });
+}
+
+const { data: relatedRaw } = await db(admin)
+  .from('projects')
+  .select('slug,title,company,period,description,icon,project_type,category,technologies')
+  .eq('project_type', project.project_type)
+  .neq('slug', slug)
+  .order('display_order', { ascending: true })
+  .limit(3);
+
+const related = (relatedRaw ?? []) as any[];
+
+let contentHtml = '';
+if (project.content) {
+  const marked = new Marked(
+    markedHighlight({
+      langPrefix: 'hljs language-',
+      highlight(code, lang) {
+        const language = hljs.getLanguage(lang) ? lang : 'plaintext';
+        return hljs.highlight(code, { language }).value;
+      },
+    })
+  );
+  contentHtml = await marked.parse(project.content);
+}
+
+const TYPE_LABEL: Record<string, string> = {
+  'corporate':    'Corporate',
+  'side-project': 'Side Project',
+  'teaching':     'Teaching',
+  'research':     'Research',
+  'freelance':    'Freelance',
+  'oss':          'Open Source',
+};
+
+const TYPE_COLOR: Record<string, string> = {
+  'corporate':    'cyan',
+  'side-project': 'purple',
+  'teaching':     'amber',
+  'research':     'emerald',
+  'freelance':    'rose',
+  'oss':          'blue',
+};
+const accent = TYPE_COLOR[project.project_type] ?? 'cyan';
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: project.title,
+  description: project.description,
+  author: { '@type': 'Person', name: 'Jiale Cheng', url: 'https://jialecheng.es/en' },
+  publisher: { '@type': 'Person', name: 'Jiale Cheng', url: 'https://jialecheng.es' },
+  datePublished: project.created_at,
+  dateModified: project.updated_at,
+  mainEntityOfPage: { '@type': 'WebPage', '@id': `https://jialecheng.es/en/projects/${slug}` },
+  about: project.tags ?? [],
+};
+
+const breadcrumb = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home',     item: 'https://jialecheng.es/en' },
+    { '@type': 'ListItem', position: 2, name: 'Projects', item: 'https://jialecheng.es/en/projects' },
+    { '@type': 'ListItem', position: 3, name: project.title, item: `https://jialecheng.es/en/projects/${slug}` },
+  ],
+};
+---
+
+<Layout
+  title={`${project.title} | Jiale Cheng`}
+  lang="en"
+  description={project.description}
+  ogImage={project.preview_image ?? '/images/profile.jpeg'}
+  altEs={`/es/proyectos/${slug}`}
+  altEn={`/en/projects/${slug}`}
+  ogType="article"
+  publishedTime={project.created_at}
+  modifiedTime={project.updated_at}
+  jsonLd={[articleSchema, breadcrumb]}
+>
+
+  <main class="relative w-full pt-28 md:pt-36 pb-24 px-4">
+
+    <nav class="max-w-4xl mx-auto mb-8 text-xs font-mono text-slate-500">
+      <a href="/en" class="hover:text-accent transition-colors">Home</a>
+      <span class="mx-2 text-slate-700">/</span>
+      <a href="/en/projects" class="hover:text-accent transition-colors">Projects</a>
+      <span class="mx-2 text-slate-700">/</span>
+      <span class="text-slate-400">{project.title}</span>
+    </nav>
+
+    <header class="max-w-4xl mx-auto mb-12 md:mb-16">
+      <div class={`fade-up inline-flex items-center gap-2 mb-5 px-3 py-1 rounded-full border border-${accent}-500/40 bg-${accent}-500/10`}>
+        <span class={`text-${accent}-300 text-[10px] font-mono uppercase tracking-widest`}>{TYPE_LABEL[project.project_type] ?? 'Project'}</span>
+        <span class="text-slate-700">·</span>
+        <span class="text-slate-400 text-[10px] font-mono">{project.category}</span>
+      </div>
+
+      <h1 class="fade-up text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tighter mb-4 text-white">
+        {project.title}
+      </h1>
+
+      <div class="fade-up flex flex-wrap items-center gap-x-3 gap-y-2 mb-6 text-sm">
+        <span class={`font-semibold text-${accent}-300`}>{project.company}</span>
+        <span class="text-slate-700">·</span>
+        <span class="font-mono text-slate-500">{project.period}</span>
+        <span class="text-3xl ml-auto opacity-50">{project.icon}</span>
+      </div>
+
+      <p class="fade-up text-slate-300 text-lg md:text-xl leading-relaxed">
+        {project.description}
+      </p>
+    </header>
+
+    {project.preview_image && (
+      <div class="fade-up max-w-5xl mx-auto mb-14 md:mb-20 rounded-lg overflow-hidden ring-1 ring-slate-800/60">
+        <img src={project.preview_image} alt={project.title} class="w-full h-auto" />
+      </div>
+    )}
+
+    {project.impact && project.impact.length > 0 && (
+      <section class="max-w-5xl mx-auto mb-14 md:mb-20">
+        <p class="fade-up text-center font-mono text-xs tracking-widest uppercase text-accent mb-6">Impact</p>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {project.impact.map((item: string) => (
+            <div class="fade-up bg-[#15161b]/70 ring-1 ring-slate-800/60 rounded-lg p-5 md:p-6 hover:ring-accent/30 transition-all">
+              <div class={`text-${accent}-400 text-2xl mb-2`}>▸</div>
+              <p class="text-slate-200 text-sm md:text-base leading-relaxed">{item}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {contentHtml && (
+      <article class="fade-up max-w-3xl mx-auto prose-project mb-14 md:mb-20" set:html={contentHtml}></article>
+    )}
+
+    {project.technologies && project.technologies.length > 0 && (
+      <section class="max-w-4xl mx-auto mb-14 md:mb-20">
+        <p class="fade-up text-center font-mono text-xs tracking-widest uppercase text-accent mb-5">Stack</p>
+        <div class="fade-up flex flex-wrap justify-center gap-2">
+          {project.technologies.map((tech: string) => (
+            <span class="px-3 py-1.5 text-xs font-mono rounded-full bg-slate-900/60 border border-slate-700/60 text-slate-300">
+              {tech}
+            </span>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {related.length > 0 && (
+      <section class="max-w-7xl mx-auto mb-20">
+        <h2 class="fade-up text-center font-mono text-xs tracking-widest uppercase text-accent mb-8">Other similar projects</h2>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {related.map((r) => (
+            <a
+              href={`/en/projects/${r.slug}`}
+              class="group bg-[#15161b]/70 ring-1 ring-slate-800/60 rounded-lg p-5 hover:ring-accent/40 transition-all"
+            >
+              <div class="text-2xl mb-3">{r.icon}</div>
+              <h3 class="text-white font-bold mb-1 group-hover:text-accent transition-colors">{r.title}</h3>
+              <p class="text-xs text-slate-500 font-mono mb-3">{r.company} · {r.period}</p>
+              <p class="text-sm text-slate-400 leading-relaxed line-clamp-3">{r.description}</p>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <section class="max-w-3xl mx-auto text-center">
+      <h2 class="fade-up text-2xl md:text-4xl font-extrabold tracking-tighter mb-4">
+        <span class="bg-clip-text text-transparent bg-gradient-to-r from-white to-accent">
+          Want something similar?
+        </span>
+      </h2>
+      <p class="fade-up text-slate-400 text-base mb-8">Book a 20-minute call, no strings attached.</p>
+      <a
+        href="https://cal.com/jiale-cheng-fgvthq"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="fade-up inline-block px-7 py-3.5 rounded-full bg-white text-black font-bold hover:scale-105 transition-transform text-sm"
+      >
+        Book a 20-min call →
+      </a>
+    </section>
+
+  </main>
+
+</Layout>
+
+<style is:global>
+  .prose-project { color: #cbd5e1; font-size: 1rem; line-height: 1.7; }
+  .prose-project h2 { color: #fff; font-size: 1.5rem; font-weight: 800; margin-top: 2rem; margin-bottom: 0.75rem; letter-spacing: -0.02em; }
+  .prose-project h3 { color: #fff; font-size: 1.15rem; font-weight: 700; margin-top: 1.5rem; margin-bottom: 0.5rem; }
+  .prose-project p  { margin-bottom: 1rem; }
+  .prose-project ul, .prose-project ol { padding-left: 1.25rem; margin-bottom: 1rem; }
+  .prose-project li { margin-bottom: 0.4rem; }
+  .prose-project code { background: rgba(34,211,238,0.08); color: #67e8f9; padding: 0.1rem 0.35rem; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; }
+  .prose-project pre { background: #060810; border: 1px solid rgba(255,255,255,0.06); padding: 1rem; border-radius: 12px; overflow-x: auto; margin: 1.25rem 0; }
+  .prose-project pre code { background: transparent; padding: 0; color: inherit; }
+  .prose-project strong { color: #fff; font-weight: 700; }
+  .prose-project a { color: #a9c8ea; text-decoration: underline; text-underline-offset: 4px; }
+</style>

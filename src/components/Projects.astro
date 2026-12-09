@@ -1,7 +1,9 @@
 ---
 import ProjectsGrid from './ProjectsGrid';
+import { getTexts } from '../lib/texts';
 
 interface ProjectCard {
+  slug: string | null;
   title: string;
   company: string;
   period: string;
@@ -10,37 +12,52 @@ interface ProjectCard {
   technologies: string[];
   category: string;
   icon: string;
-  demo_url?: string | null;
-  repo_url?: string | null;
+  preview_image?: string | null;
+  project_type?: string;
+  tags?: string[];
+  metric?: { value: string; label: string };
 }
 
 interface Props {
   title: string;
   projects: ProjectCard[];
+  lang: 'es' | 'en';
+  totalCount?: number;
 }
 
-const { title, projects } = Astro.props;
+const { title, projects, lang, totalCount } = Astro.props;
+
+const t = await getTexts(Astro.locals, lang);
+const c = t.ui.projects;
+const viewAllHref = lang === 'es' ? '/es/proyectos' : '/en/projects';
 ---
 
-<section class="relative py-14 md:py-20 px-4 max-w-7xl mx-auto" id="projects">
-
-  <!-- Section label -->
-  <p class="fade-up text-center font-mono text-xs tracking-widest uppercase text-cyan-500 mb-3">
-    Selected work
-  </p>
-
-  <!-- Main heading with gradient -->
-  <h2 class="fade-up text-2xl md:text-4xl font-bold mb-4 text-center">
-    <span class="bg-clip-text text-transparent bg-gradient-to-r from-white to-cyan-400">
+<section id="work" class="relative py-20 md:py-28 px-4 max-w-7xl mx-auto">
+  <div class="text-center max-w-2xl mx-auto mb-12">
+    <p class="reveal text-[11px] font-mono uppercase tracking-widest text-accent/80 mb-3">
+      {c.eyebrow}
+    </p>
+    <h2 class="reveal delay-1 text-3xl md:text-5xl font-bold tracking-tight text-gradient mb-4">
       {title}
-    </span>
-  </h2>
+    </h2>
+    <p class="reveal delay-2 text-white/55 text-sm md:text-base">
+      {c.sub}
+    </p>
+  </div>
 
-  <!-- Subtitle -->
-  <p class="fade-up text-slate-500 text-center max-w-xl mx-auto mb-8 md:mb-14 text-sm">
-    ML, data engineering, and strategic implementations at scale
-  </p>
+  <div class="reveal">
+    <ProjectsGrid client:visible projects={projects} lang={lang} copy={t.ui.projectsGrid} />
+  </div>
 
-  <ProjectsGrid client:visible projects={projects} />
-
+  <div class="reveal mt-12 md:mt-16 text-center">
+    <a
+      href={viewAllHref}
+      class="group inline-flex items-center gap-2 px-6 py-3 rounded-full border border-white/10 hover:border-accent/40 bg-white/[0.02] hover:bg-white/[0.05] text-white/80 hover:text-white text-sm font-medium transition-all"
+    >
+      {c.viewAll}{totalCount ? ` (${totalCount})` : ''}
+      <svg class="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 6h6M6 3l3 3-3 3"/>
+      </svg>
+    </a>
+  </div>
 </section>

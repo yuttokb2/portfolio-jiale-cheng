@@ -1,0 +1,85 @@
+---
+import { getTexts } from '../lib/texts';
+interface FAQItem {
+  q: string;
+  a: string;
+}
+interface Props {
+  lang: 'en' | 'es';
+  items: FAQItem[];
+  title?: string;
+  subtitle?: string;
+  eyebrow?: string;
+}
+const { lang, items, title, subtitle, eyebrow } = Astro.props;
+
+const c = (await getTexts(Astro.locals, lang)).ui.faq;
+const finalTitle = title ?? c.defaultTitle;
+const finalSub = subtitle ?? c.defaultSub;
+const finalEyebrow = eyebrow ?? c.eyebrow;
+
+// Build FAQPage JSON-LD
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: items.map((it) => ({
+    '@type': 'Question',
+    name: it.q,
+    acceptedAnswer: { '@type': 'Answer', text: it.a },
+  })),
+};
+---
+
+<section id="faq" class="relative py-20 md:py-28 px-4">
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+  <div class="max-w-3xl mx-auto">
+    <div class="text-center mb-10">
+      <p class="reveal text-[11px] font-mono uppercase tracking-widest text-accent/80 mb-3">
+        {finalEyebrow}
+      </p>
+      <h2 class="reveal delay-1 text-3xl md:text-5xl font-bold tracking-tight text-gradient mb-3">
+        {finalTitle}
+      </h2>
+      <p class="reveal delay-2 text-white/55 text-sm md:text-base">
+        {finalSub}
+      </p>
+    </div>
+
+    <div class="space-y-2">
+      {items.map((item, i) => (
+        <details
+          class="reveal group rounded-lg border border-white/[0.06] bg-white/[0.02] overflow-hidden transition-all hover:border-white/15 open:bg-white/[0.04] open:border-accent/25"
+          style={`transition-delay:${i * 0.04}s`}
+        >
+          <summary
+            class="flex items-center justify-between gap-4 cursor-pointer list-none px-5 py-4 select-none"
+          >
+            <span class="text-sm md:text-[15px] font-medium text-white/90 leading-snug">
+              {item.q}
+            </span>
+            <span
+              class="flex items-center justify-center w-7 h-7 shrink-0 rounded-lg border border-white/10 bg-white/5 text-white/65 group-open:bg-accent/10 group-open:border-accent/40 group-open:text-accent transition-all"
+              aria-hidden="true"
+            >
+              <svg
+                class="w-3.5 h-3.5 transition-transform duration-300 group-open:rotate-45"
+                viewBox="0 0 12 12"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M6 2v8M2 6h8"/>
+              </svg>
+            </span>
+          </summary>
+          <div class="px-5 pb-5 -mt-1 text-[13.5px] md:text-sm text-white/65 leading-relaxed">
+            {item.a}
+          </div>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>

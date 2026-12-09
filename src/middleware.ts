@@ -1,5 +1,6 @@
 import { defineMiddleware } from 'astro:middleware';
 import { createSupabaseClient } from './lib/supabase';
+import { isOwner } from './lib/auth';
 
 export const onRequest = defineMiddleware(async (context, next) => {
   const { pathname } = context.url;
@@ -24,7 +25,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
         data: { user },
       } = await supabase.auth.getUser();
 
-      if (!user) {
+      if (!isOwner(user)) {
         return context.redirect('/admin/login');
       }
 

@@ -6,12 +6,9 @@ export const en = {
     lang: "Español", // Texto del botón para cambiar idioma
   },
   hero: {
-    tagline: "Physicist | Machine Learning Engineer | GenAI Specialist",
-    role: "Senior Data Scientist & Physicist",
-    bio_p1: "<span class='text-cyan-400 font-bold'>M.Sc. in Advanced Physics (Computational Physics).</span> Specialized in Generative AI models for synthetic hadronic particle simulations, exploring diffusion models and invertible neural networks (INNs) for high-energy physics applications.",
-    bio_p2: "Currently working as a <strong class='text-white'>Senior Data Scientist at CoverWallet (Aon)</strong>, leveraging large-scale data analysis, LLM-based applications, and machine learning to enhance decision-making and automation in complex environments.",
-    btn_linkedin: "LinkedIn Profile",
-    btn_email: "Contact Me"
+    bio_p1: "<span class='text-accent font-bold'>I build AI agents and LLM integrations for companies that want to stop paying for human hours.</span> Chatbots, smart assistants, RAG systems, and custom automations that cut operational costs and free your team from repetitive work.",
+    bio_p2: "Senior Data Scientist at <strong class='text-white'>CoverWallet (Aon)</strong>, former Lead on <strong class='text-white'>Banco Santander</strong> projects, instructor at <strong class='text-white'>Ironhack</strong>. I work <span class='text-accent'>async, by objectives, in two-week sprints</span>: you set the outcome, I deliver without endless meetings.",
+    btn_primary: "Book a 20-min call →"
   },
   experience: {
     title: "Professional Experience",
@@ -67,7 +64,7 @@ export const en = {
     groups: [
       {
         category: "Machine Learning & GenAI",
-        skills: ["Python", "Pandas", "NumPy", "Scikit-learn", "TensorFlow", "PyTorch", "Diffusion Models", "Normalizing Flows", "INNs", "OpenAI API", "Llama", "Gemini", "Claude", "HuggingFace", "LangChain", "MLFlow", "AirFlow"]
+        skills: ["Python", "Pandas", "NumPy", "Scikit-learn", "TensorFlow", "PyTorch", "OpenAI API", "Claude", "Gemini", "Llama", "LangChain", "HuggingFace", "MLFlow", "AirFlow"]
       },
       {
         category: "Big Data & Cloud",
@@ -75,7 +72,7 @@ export const en = {
       },
       {
         category: "Programming Languages",
-        skills: ["Python", "R", "C++", "JavaScript", "Scala"]
+        skills: ["Python", "JavaScript", "TypeScript", "SQL", "R"]
       },
       {
         category: "Data Visualization",
@@ -83,8 +80,134 @@ export const en = {
       }
     ]
   },
+  services: {
+    meta_title: "Services | Jiale Cheng — AI Agents & Automation for Companies",
+    meta_desc: "Freelance packages for generative AI, agents, and automation for SMBs and scale-ups. Async, by objectives, two-week sprints.",
+    hero: {
+      eyebrow: "Services",
+      title: "Three ways to work with me",
+      subtitle: "From a 90-minute strategy session to leading your AI bet for months. You pick the level of commitment.",
+      modality: "Async · By objectives · Two-week sprints · Remote",
+    },
+    packages: [
+      {
+        tier: "01",
+        name: "AI Strategy Session",
+        tagline: "Diagnosis and roadmap in 90 minutes",
+        duration: "90 min · Online",
+        description: "A focused call where we diagnose where AI actually moves the needle in your business, which automations have immediate ROI, and in what order to build them. You leave with a clear plan, not hype.",
+        features: [
+          "Quick audit of manual processes ripe for automation",
+          "Identification of 2-3 quick wins shippable in under a month",
+          "Roadmap prioritized by impact/effort",
+          "Stack recommendations (LLMs, tooling, estimated costs)",
+          "PDF summary doc with next steps",
+        ],
+        ideal_for: "Founders and directors who want to understand what to do with AI before investing.",
+        cta_label: "Book a session →",
+        cta_href: "https://cal.com/jiale-cheng-fgvthq",
+        accent: "cyan",
+      },
+      {
+        tier: "02",
+        name: "Custom Implementation",
+        tagline: "AI agents, chatbots, end-to-end automation",
+        duration: "3 to 8 weeks",
+        description: "I design and build the full solution: AI agent, conversational assistant, RAG system on your docs, integration with your tools, or end-to-end automation of a specific process. Biweekly deliveries, demo at the end of each sprint.",
+        features: [
+          "Discovery + documented technical architecture",
+          "Two-week sprints with Friday demos",
+          "Integrations with your stack (CRM, ERP, WhatsApp, Slack, Notion, etc.)",
+          "Modern stack: OpenAI, Claude, LangChain, vector DBs, Python/TypeScript",
+          "Deployment, monitoring, and documentation included",
+          "30 days of post-delivery support included",
+        ],
+        ideal_for: "Companies with a specific process bleeding hours or a validated AI use case.",
+        cta_label: "Tell me about your project →",
+        cta_href: "https://cal.com/jiale-cheng-fgvthq",
+        accent: "purple",
+        featured: true,
+      },
+      {
+        tier: "03",
+        name: "Support & Evolution",
+        tagline: "Your fractional AI team, without hiring a senior",
+        duration: "Monthly recurring",
+        description: "Once in production, AI doesn't maintain itself. I support you monthly with improvements, prompt tuning, cost monitoring, new features, and rapid support when something breaks. Cancel any time.",
+        features: [
+          "Agreed monthly scope (expandable)",
+          "Continuous model and prompt improvements",
+          "API cost and performance monitoring",
+          "New integrations and features prioritized with you",
+          "Direct Slack/WhatsApp line for urgencies",
+          "No lock-in · cancel any time",
+        ],
+        ideal_for: "Companies with an AI system already in production that needs to evolve.",
+        cta_label: "Let's talk retainer →",
+        cta_href: "https://cal.com/jiale-cheng-fgvthq",
+        accent: "emerald",
+      },
+    ],
+    process: {
+      title: "How I work",
+      subtitle: "No endless meetings. No email-tag.",
+      steps: [
+        {
+          n: "01",
+          title: "Discovery call (20-90 min)",
+          body: "We understand your business, your problem, and whether AI actually fits. If it doesn't, I'll tell you. I don't sell projects that don't add value.",
+        },
+        {
+          n: "02",
+          title: "Written proposal in 48h",
+          body: "You receive scope, deliverables, timeline, and terms in writing. No fine print.",
+        },
+        {
+          n: "03",
+          title: "Two-week sprints",
+          body: "Kickoff, Friday demo with real progress. Communication via Slack/Loom: zero unnecessary status meetings.",
+        },
+        {
+          n: "04",
+          title: "Delivery + handover",
+          body: "Code, documentation, deployment, and team training. 30 days of post-delivery support included.",
+        },
+      ],
+    },
+    faq: {
+      title: "Frequently asked",
+      items: [
+        {
+          q: "Do you work with clients outside Spain?",
+          a: "Yes. I work remotely and asynchronously with clients across the EU, UK, and LATAM. Intra-EU invoicing if applicable.",
+        },
+        {
+          q: "Can I hire you just for maintenance?",
+          a: "Yes. Package 03 covers maintaining and evolving what you already have in production, with an agreed monthly scope. If it grows, we adjust it.",
+        },
+        {
+          q: "What if I'm not happy with the result?",
+          a: "If at the close of the first sprint you don't see clear value, we part ways, no strings attached. No drama.",
+        },
+        {
+          q: "Do you sign NDAs?",
+          a: "Yes, no problem. I routinely handle sensitive data (regulated banking: Santander via ThetaRay) and know security and GDPR protocols well.",
+        },
+        {
+          q: "Compatible with your job at CoverWallet?",
+          a: "My freelance work is fully compatible and disclosed to my employer. Dedication is clearly scoped to evenings and weekends, with realistic timelines agreed with you.",
+        },
+      ],
+    },
+    cta: {
+      title: "Which of the three fits?",
+      subtitle: "If you're unsure between packages, the strategy session clears it up in 90 minutes. If it's clear, book a call and we kick off.",
+      btn_primary: "Book a 20-min call →",
+      btn_secondary: "Send me an email",
+    },
+  },
   projects: {
-    title: "Featured Projects",
+    title: "Work that moves metrics",
     list: [
       {
         title: "AML Detection Platform",
@@ -97,8 +220,10 @@ export const en = {
           "Deployed across Uruguay, Portugal, Poland, and Mexico"
         ],
         technologies: ["Python", "PySpark", "AirFlow", "MLFlow", "Unsupervised ML"],
-        category: "Financial Crime Detection",
-        icon: "🛡️"
+        category: "AML Detection",
+        project_type: "corporate",
+        icon: "🛡️",
+        metric: { value: "4", label: "Countries shipped" }
       },
       {
         title: "ETL Pipeline Re-engineering",
@@ -112,7 +237,9 @@ export const en = {
         ],
         technologies: ["PySpark", "AirFlow", "SQL", "Feature Engineering"],
         category: "Data Engineering",
-        icon: "⚙️"
+        project_type: "corporate",
+        icon: "⚙️",
+        metric: { value: "40%", label: "Faster" }
       },
       {
         title: "Market Intelligence Suite",
@@ -126,7 +253,9 @@ export const en = {
         ],
         technologies: ["Python", "Selenium", "BeautifulSoup", "Power BI", "Power Apps"],
         category: "Business Intelligence",
-        icon: "📊"
+        project_type: "corporate",
+        icon: "📊",
+        metric: { value: "50+", label: "Sources automated" }
       },
       {
         title: "Climate Risk Models",
@@ -139,8 +268,10 @@ export const en = {
           "Time-series risk projection models (PD, LGD, EAD)"
         ],
         technologies: ["Python", "R", "Scikit-Learn", "Time-Series Analysis"],
-        category: "Risk Analytics",
-        icon: "🌍"
+        category: "Climate Risk",
+        project_type: "corporate",
+        icon: "🌍",
+        metric: { value: "ECB", label: "Stress test 2022" }
       },
       {
         title: "Unsupervised ML Models",
@@ -154,7 +285,9 @@ export const en = {
         ],
         technologies: ["Python", "Unsupervised Learning", "Anomaly Detection", "MLFlow"],
         category: "Machine Learning",
-        icon: "🤖"
+        project_type: "corporate",
+        icon: "🤖",
+        metric: { value: "10+", label: "People led" }
       },
       {
         title: "Web Scraping & Automation",
@@ -167,9 +300,27 @@ export const en = {
           "Patent expiration monitoring system"
         ],
         technologies: ["Selenium", "BeautifulSoup", "PDFPlumber", "Power Automate"],
-        category: "Data Collection",
-        icon: "🕷️"
+        category: "Automation",
+        project_type: "corporate",
+        icon: "🕷️",
+        metric: { value: "100%", label: "Manual work eliminated" }
       }
+    ]
+  },
+  faq_teaser: {
+    items: [
+      {
+        q: "How fast do you deliver?",
+        a: "The strategy session is 90 minutes with a PDF summary within 48h. Implementations ship in two-week sprints, typically 3–8 weeks depending on scope."
+      },
+      {
+        q: "Do you work with clients outside Spain?",
+        a: "Yes — remote and async with clients across the EU, UK, and LATAM. Intra-EU invoicing if applicable."
+      },
+      {
+        q: "What if I'm not happy with the result?",
+        a: "If at the end of sprint 1 you don't see clear value, we part ways, no strings attached."
+      },
     ]
   }
 };

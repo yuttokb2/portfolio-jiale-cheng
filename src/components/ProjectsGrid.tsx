@@ -1,287 +1,265 @@
-import { motion, type Variants } from 'framer-motion';
-import { useState } from 'react';
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
+import { useMemo, useState } from 'react';
 
-interface ProjectCard {
+export interface BentoProject {
+  slug: string | null;
   title: string;
   company: string;
   period: string;
   description: string;
   impact: string[];
   technologies: string[];
-  category: string;
-  icon: string;
-  demo_url?: string | null;
-  repo_url?: string | null;
+  project_type?: string;
+  category?: string;
+  icon?: string;
+  preview_image?: string | null;
+  tags?: string[];
 }
+
+type Copy = typeof import('../i18n/ui/projectsGrid').default['es'];
 
 interface Props {
-  projects: ProjectCard[];
+  projects: BentoProject[];
+  lang: 'es' | 'en';
+  copy: Copy;
 }
 
-const CATEGORY_COLORS: Record<string, string> = {
-  'Financial Crime Detection': '#f43f5e',
-  'Data Engineering': '#60a5fa',
-  'Business Intelligence': '#fbbf24',
-  'Risk Analytics': '#34d399',
-  'Machine Learning': '#c084fc',
-  'Data Collection': '#22d3ee',
+const FILTERS = ['all', 'corporate', 'freelance', 'side-project', 'research', 'teaching', 'oss'] as const;
+type FilterKey = (typeof FILTERS)[number];
+const LABEL_KEY: Record<FilterKey, keyof Copy['filters']> = {
+  all: 'all',
+  corporate: 'corporate',
+  freelance: 'freelance',
+  'side-project': 'side',
+  research: 'research',
+  teaching: 'teaching',
+  oss: 'oss',
 };
 
-function getCategoryColor(category: string): string {
-  return CATEGORY_COLORS[category] ?? '#22d3ee';
-}
+// project_type is free text in the DB: unknown values count as corporate.
+const typeOf = (p: BentoProject): FilterKey =>
+  (FILTERS as readonly string[]).includes(p.project_type ?? '') && p.project_type !== 'all'
+    ? (p.project_type as FilterKey)
+    : 'corporate';
+const EASE = [0.22, 1, 0.36, 1] as const;
+const startYear = (period: string) => period.match(/\d{4}/)?.[0] ?? period;
 
-function hexToRgb(hex: string): string {
-  const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-  if (!result) return '0,0,0';
-  return `${parseInt(result[1], 16)},${parseInt(result[2], 16)},${parseInt(result[3], 16)}`;
-}
-
-const containerVariants = {
-  hidden: {},
-  visible: {
-    transition: {
-      staggerChildren: 0.12,
-    },
-  },
-};
-
-const cardVariants: Variants = {
-  hidden: { opacity: 0, y: 50 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.5,
-      ease: 'easeOut',
-    },
-  },
-};
-
-function ProjectCard({
-  project,
-  index,
-}: {
-  project: ProjectCard;
-  index: number;
+/** The full case: shared by the desktop panel and the mobile accordion. */
+function CaseBody({ project, href, copy, ctaTabbable = true }: {
+  project: BentoProject; href: string | null; copy: Copy; ctaTabbable?: boolean;
 }) {
-  const [hovered, setHovered] = useState(false);
-  const color = getCategoryColor(project.category);
-  const rgb = hexToRgb(color);
-  const isFirstCard = index === 0;
-  const cardNumber = String(index + 1).padStart(2, '0');
-
   return (
-    <motion.article
-      variants={cardVariants}
-      whileHover={{ y: -6, transition: { duration: 0.2 } }}
-      onHoverStart={() => setHovered(true)}
-      onHoverEnd={() => setHovered(false)}
-      className={`relative flex flex-col overflow-hidden rounded-2xl${isFirstCard ? ' lg:col-span-2' : ''}`}
-      style={{
-        minHeight: '280px',
-        borderLeft: `4px solid ${color}`,
-        background: `linear-gradient(135deg, rgba(${rgb},0.04) 0%, #0d0d0f 60%, #0a0a0c 100%)`,
-        border: `1px solid rgba(${rgb},0.18)`,
-        borderLeftWidth: '4px',
-        borderLeftColor: color,
-        boxShadow: hovered
-          ? `0 20px 60px rgba(${rgb},0.18), 0 4px 20px rgba(${rgb},0.12)`
-          : '0 2px 16px rgba(0,0,0,0.4)',
-        transition: 'box-shadow 0.3s ease',
-      }}
-    >
-      {/* Large background number watermark */}
-      <span
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          top: '-0.5rem',
-          right: '0.75rem',
-          fontSize: '7rem',
-          fontWeight: 900,
-          color: 'white',
-          opacity: 0.05,
-          lineHeight: 1,
-          userSelect: 'none',
-          pointerEvents: 'none',
-          fontVariantNumeric: 'tabular-nums',
-        }}
-      >
-        {cardNumber}
-      </span>
-
-      {/* Bottom accent line */}
-      <div
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          bottom: 0,
-          left: 0,
-          right: 0,
-          height: '2px',
-          background: `linear-gradient(90deg, ${color}, transparent)`,
-          opacity: hovered ? 1 : 0.3,
-          transition: 'opacity 0.3s ease',
-        }}
-      />
-
-      {/* Card body */}
-      <div className="relative flex flex-col flex-1 p-5">
-        {/* Top row: category badge + icon */}
-        <div className="flex items-start justify-between mb-4">
-          <span
-            className="inline-block px-2.5 py-1 text-[0.65rem] font-mono rounded-full tracking-wide"
-            style={{
-              background: `rgba(${rgb},0.12)`,
-              color: color,
-              border: `1px solid rgba(${rgb},0.25)`,
-            }}
-          >
-            {project.category}
-          </span>
-          <div
-            className="w-10 h-10 rounded-xl flex items-center justify-center text-xl shadow-md flex-shrink-0"
-            style={{
-              background: `rgba(${rgb},0.15)`,
-              border: `1px solid rgba(${rgb},0.2)`,
-              boxShadow: `0 4px 12px rgba(${rgb},0.15)`,
-            }}
-          >
-            {project.icon}
-          </div>
-        </div>
-
-        {/* Title */}
-        <h3
-          className="text-base font-bold mb-1 leading-tight transition-colors duration-300"
-          style={{ color: hovered ? color : '#f1f5f9' }}
-        >
-          {project.title}
-        </h3>
-
-        {/* Company + period */}
-        <div className="flex items-center gap-2 mb-3">
-          <span className="font-semibold text-xs" style={{ color }}>
-            {project.company}
-          </span>
-          <span style={{ color: '#334155' }}>·</span>
-          <span className="text-xs font-mono" style={{ color: '#475569' }}>
-            {project.period}
-          </span>
-        </div>
-
-        {/* Description */}
-        <p className="text-sm leading-relaxed mb-4 flex-1" style={{ color: '#64748b' }}>
-          {project.description}
-        </p>
-
-        {/* Impact bullets */}
-        {project.impact.length > 0 && (
-          <ul className="mb-4 space-y-1.5">
-            {project.impact.slice(0, 3).map((item, i) => (
-              <li key={i} className="text-xs flex items-start gap-2" style={{ color: '#64748b' }}>
-                <span
-                  className="mt-0.5 flex-shrink-0 font-bold"
-                  style={{ color }}
-                >
-                  ▸
-                </span>
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-
-        {/* Technologies */}
-        <div
-          className="flex flex-wrap gap-1.5 pt-3"
-          style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}
-        >
-          {project.technologies.map((tech, i) => (
-            <motion.span
-              key={tech}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: hovered ? i * 0.04 : 0, duration: 0.2 }}
-              className="px-2 py-0.5 text-[0.65rem] rounded font-mono transition-colors duration-200"
-              style={{
-                background: hovered ? `rgba(${rgb},0.1)` : 'rgba(15,15,20,0.8)',
-                color: hovered ? color : '#475569',
-                border: `1px solid ${hovered ? `rgba(${rgb},0.25)` : 'rgba(255,255,255,0.06)'}`,
-              }}
-            >
-              {tech}
-            </motion.span>
+    <>
+      <p className="text-sm text-[var(--color-fg-dim)] mb-3">
+        {copy.filters[LABEL_KEY[typeOf(project)]]} · <span className="tabular-nums">{project.period}</span>
+      </p>
+      <h3 className="display text-[clamp(1.6rem,2.6vw,2.4rem)] font-bold leading-[1.05] text-[var(--color-fg)] mb-2">
+        {project.title}
+      </h3>
+      <p className="text-base text-[var(--color-accent)] mb-6">{project.company}</p>
+      <p className="text-base leading-relaxed text-[var(--color-fg-muted)] max-w-[60ch] mb-6">{project.description}</p>
+      {project.impact.length > 0 && (
+        <ul className="space-y-2.5 mb-6">
+          {project.impact.slice(0, 3).map((item) => (
+            <li key={item} className="flex gap-3 text-base leading-relaxed text-[var(--color-fg)]">
+              <span aria-hidden="true" className="text-[var(--color-accent)] select-none">▸</span>
+              <span>{item}</span>
+            </li>
           ))}
-        </div>
-
-        {/* Demo / Repo links */}
-        {(project.demo_url || project.repo_url) && (
-          <div className="flex gap-3 mt-4">
-            {project.demo_url && (
-              <a
-                href={project.demo_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-xs font-mono px-3 py-1.5 rounded-lg transition-all duration-200"
-                style={{
-                  color,
-                  border: `1px solid rgba(${rgb},0.3)`,
-                  background: `rgba(${rgb},0.06)`,
-                }}
-                onMouseEnter={(e) => {
-                  (e.currentTarget as HTMLAnchorElement).style.background = `rgba(${rgb},0.14)`;
-                }}
-                onMouseLeave={(e) => {
-                  (e.currentTarget as HTMLAnchorElement).style.background = `rgba(${rgb},0.06)`;
-                }}
-              >
-                ↗ Demo
-              </a>
-            )}
-            {project.repo_url && (
-              <a
-                href={project.repo_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-xs font-mono px-3 py-1.5 rounded-lg transition-all duration-200"
-                style={{
-                  color: '#64748b',
-                  border: '1px solid rgba(255,255,255,0.08)',
-                  background: 'rgba(255,255,255,0.03)',
-                }}
-                onMouseEnter={(e) => {
-                  (e.currentTarget as HTMLAnchorElement).style.color = '#cbd5e1';
-                  (e.currentTarget as HTMLAnchorElement).style.borderColor = 'rgba(255,255,255,0.2)';
-                }}
-                onMouseLeave={(e) => {
-                  (e.currentTarget as HTMLAnchorElement).style.color = '#64748b';
-                  (e.currentTarget as HTMLAnchorElement).style.borderColor = 'rgba(255,255,255,0.08)';
-                }}
-              >
-                ⌥ Repo
-              </a>
-            )}
-          </div>
-        )}
-      </div>
-    </motion.article>
+        </ul>
+      )}
+      {project.technologies.length > 0 && (
+        <p className="text-sm text-[var(--color-fg-dim)] pt-5 mb-6 border-t border-[var(--rule)]">
+          {project.technologies.join(' · ')}
+        </p>
+      )}
+      {href && (
+        <a
+          href={href}
+          tabIndex={ctaTabbable ? undefined : -1}
+          className="group/cta inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold border border-[var(--rule-hot)] text-[var(--color-accent)] hover:bg-[var(--color-accent)] hover:text-[var(--color-bg)] transition-[background-color,color] duration-200 ease-out"
+        >
+          {copy.readMore}
+          <span aria-hidden="true" className="transition-transform duration-200 ease-out group-hover/cta:translate-x-1">→</span>
+        </a>
+      )}
+    </>
   );
 }
 
-export default function ProjectsGrid({ projects }: Props) {
+/** Year · title · company. `arrow` is the trailing glyph's classes. */
+function RowContent({ p, on, arrow }: { p: BentoProject; on: boolean; arrow: string }) {
   return (
-    <motion.div
-      variants={containerVariants}
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, amount: 0.1 }}
-      className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"
-    >
-      {projects.map((project, index) => (
-        <ProjectCard key={`${project.title}-${index}`} project={project} index={index} />
-      ))}
-    </motion.div>
+    <>
+      <span className="relative w-[4ch] shrink-0 text-sm tabular-nums text-[var(--color-fg-dim)]">{startYear(p.period)}</span>
+      <span className="relative min-w-0 flex-1">
+        <span
+          className={`block text-base font-semibold leading-snug transition-colors duration-200 ease-out ${
+            on ? 'text-[var(--color-accent)]' : 'text-[var(--color-fg)] group-hover:text-[var(--color-accent)]'
+          }`}
+        >
+          {p.title}
+        </span>
+        <span className="block text-sm text-[var(--color-fg-muted)] mt-1">{p.company}</span>
+      </span>
+      <span aria-hidden="true" className={`relative text-[var(--color-accent)] transition-[opacity,transform] duration-200 ease-out ${arrow}`}>
+        →
+      </span>
+    </>
+  );
+}
+
+const ROW = 'group relative w-full text-left items-baseline gap-4 px-4 py-5 outline-none focus-visible:ring-1 focus-visible:ring-[var(--rule-hot)]';
+
+export default function ProjectsGrid({ projects, lang, copy }: Props) {
+  const [filter, setFilter] = useState<FilterKey>('all');
+  // Desktop: which case the panel shows. Mobile: which row is expanded (-1 = none).
+  const [active, setActive] = useState(0);
+
+  const detailBase = lang === 'es' ? '/es/proyectos' : '/en/projects';
+  const href = (p: BentoProject) => (p.slug ? `${detailBase}/${p.slug}` : null);
+
+  // Only offer filters that have projects: an empty tab is a dead end.
+  const counts = useMemo(() => {
+    const c: Partial<Record<FilterKey, number>> = { all: projects.length };
+    for (const p of projects) c[typeOf(p)] = (c[typeOf(p)] ?? 0) + 1;
+    return c;
+  }, [projects]);
+  const filters = FILTERS.filter((f) => counts[f]);
+
+  const list = filter === 'all' ? projects : projects.filter((p) => typeOf(p) === filter);
+  const shown = list[active] ? active : 0; // desktop never shows "nothing"
+  const current = list[shown];
+
+  if (!current) {
+    return <p className="frame px-4 py-8 text-sm text-[var(--color-fg-dim)]">{copy.empty}</p>;
+  }
+
+  return (
+    <MotionConfig reducedMotion="user">
+      {filters.length > 2 && (
+        <div className="flex justify-center mb-10">
+          <div
+            role="group"
+            aria-label={copy.filterLabel}
+            className="inline-flex flex-wrap justify-center gap-1 p-1 rounded-[10px] border border-[var(--rule)] bg-[var(--color-bg-elev)]"
+          >
+            {filters.map((f) => {
+              const on = filter === f;
+              return (
+                <button
+                  key={f}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => {
+                    setFilter(f);
+                    setActive(0);
+                  }}
+                  className={`relative px-3.5 py-2 text-sm rounded-[7px] transition-colors duration-200 ease-out ${
+                    on ? 'text-[var(--color-fg)]' : 'text-[var(--color-fg-dim)] hover:text-[var(--color-fg-muted)]'
+                  }`}
+                >
+                  {on && (
+                    <motion.span
+                      layoutId="filter-pill"
+                      transition={{ duration: 0.22, ease: EASE }}
+                      className="absolute inset-0 rounded-[7px] bg-[var(--color-bg-card)]"
+                    />
+                  )}
+                  <span className="relative">
+                    {copy.filters[LABEL_KEY[f]]} <span className="tabular-nums text-[var(--color-fg-dim)]">{counts[f]}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      <div className="grid lg:grid-cols-12 gap-6 lg:gap-10 items-start">
+        {/* ── index ── */}
+        <ul className="lg:col-span-5 border-y border-[var(--rule)] divide-y divide-[var(--rule)]">
+          {list.map((p, i) => {
+            const link = href(p);
+            const onDesktop = i === shown;
+            const open = i === active;
+            const caseId = `case-${p.slug ?? i}`;
+            const marker = (
+              <motion.span
+                layoutId="project-marker"
+                transition={{ duration: 0.22, ease: EASE }}
+                className="absolute inset-0 bg-[var(--color-bg-elev)] border-l-2 border-[var(--color-accent)]"
+              />
+            );
+            const DesktopRow = link ? 'a' : 'button';
+            return (
+              <li key={p.slug ?? p.title}>
+                {/* desktop: hover/focus previews in the panel, click opens the case */}
+                <DesktopRow
+                  {...(link
+                    ? { href: link }
+                    : { type: 'button' as const, 'aria-pressed': onDesktop, onClick: () => setActive(i) })}
+                  onMouseEnter={() => setActive(i)}
+                  onFocus={() => setActive(i)}
+                  className={`${ROW} hidden lg:flex cursor-pointer`}
+                >
+                  {onDesktop && marker}
+                  <RowContent p={p} on={onDesktop} arrow={onDesktop ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-1'} />
+                </DesktopRow>
+
+                {/* mobile: disclosure */}
+                <button
+                  type="button"
+                  aria-expanded={open}
+                  aria-controls={open ? caseId : undefined}
+                  onClick={(e) => {
+                    const row = e.currentTarget;
+                    setActive(open ? -1 : i);
+                    // Collapsing the row above would shift this one up: keep it in view.
+                    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+                    requestAnimationFrame(() => row.scrollIntoView({ block: 'nearest', behavior: reduce ? 'instant' : 'smooth' }));
+                  }}
+                  className={`${ROW} flex lg:hidden scroll-mt-24 ${open ? 'bg-[var(--color-bg-elev)]' : ''}`}
+                >
+                  <RowContent p={p} on={open} arrow={open ? 'opacity-100 -rotate-90' : 'opacity-40 rotate-90'} />
+                </button>
+                <AnimatePresence initial={false}>
+                  {open && (
+                    <motion.div
+                      id={caseId}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.2, ease: EASE }}
+                      className="lg:hidden px-4 pt-2 pb-8"
+                    >
+                      <CaseBody project={p} href={link} copy={copy} />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </li>
+            );
+          })}
+        </ul>
+
+        {/* ── case panel (desktop) ── */}
+        <div className="hidden lg:block lg:col-span-7 lg:sticky lg:top-24">
+          <div className="frame p-8 xl:p-10 min-h-[460px]">
+            {/* popLayout: the outgoing case leaves the flow at once, so the panel never collapses mid-swap */}
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.div
+                key={current.slug ?? current.title}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.18, ease: EASE }}
+              >
+                {/* row link already opens the case: keep the CTA out of the tab order */}
+                <CaseBody project={current} href={href(current)} copy={copy} ctaTabbable={false} />
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
+      </div>
+    </MotionConfig>
   );
 }

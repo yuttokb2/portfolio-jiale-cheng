@@ -1,32 +1,35 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import Experience from '../../components/Experience.astro';
-import Skills from '../../components/Skills.astro';
+import Hero from '../../components/Hero.astro';
+import Logos from '../../components/Logos.astro';
+import Scope from '../../components/Scope.astro';
+import Process from '../../components/Process.astro';
 import Projects from '../../components/Projects.astro';
-import { es } from '../../i18n/es';
+import Skills from '../../components/Skills.astro';
+import Experience from '../../components/Experience.astro';
+import ServicesTeaser from '../../components/ServicesTeaser.astro';
+import FAQ from '../../components/FAQ.astro';
+import CTA from '../../components/CTA.astro';
+import { getTexts } from '../../lib/texts';
 import { createSupabaseClient, db } from '../../lib/supabase';
 
-const { hero: staticHero, experience: staticExperience, skills: staticSkills, projects: staticProjects } = es;
+const t = await getTexts(Astro.locals, 'es');
+const { hero, experience: staticExperience, skills: staticSkills, projects: staticProjects, faq_teaser: faqTeaser } = t;
 
-let hero = staticHero;
 let skillGroups = staticSkills.groups;
 let jobList = staticExperience.jobs;
 let projectList: typeof staticProjects.list = staticProjects.list;
+let totalProjects = staticProjects.list.length;
 
 try {
   const supabase = createSupabaseClient(Astro.request, Astro.cookies);
 
-  const [profileRes, skillsRes, expRes, projRes] = await Promise.all([
-    db(supabase).from('profile').select('key,value').eq('lang', 'es'),
+  const [skillsRes, expRes, featuredRes, countRes] = await Promise.all([
     db(supabase).from('skill_groups').select('category,skills').eq('lang', 'es').order('display_order'),
     db(supabase).from('experience_jobs').select('*').eq('lang', 'es').order('display_order'),
-    db(supabase).from('projects').select('*').order('display_order', { ascending: true }),
+    db(supabase).from('projects').select('*').eq('featured', true).order('display_order', { ascending: true }),
+    db(supabase).from('projects').select('id', { count: 'exact', head: true }),
   ]);
-
-  if (profileRes.data && profileRes.data.length > 0) {
-    const kv = Object.fromEntries(profileRes.data.map((r: any) => [r.key, r.value]));
-    hero = { ...staticHero, ...kv };
-  }
 
   if (skillsRes.data && skillsRes.data.length > 0) {
     skillGroups = skillsRes.data as any;
@@ -36,90 +39,68 @@ try {
     jobList = expRes.data.map((j: any) => ({ ...j, current: j.is_current })) as any;
   }
 
-  if (projRes.data && projRes.data.length > 0) {
-    projectList = projRes.data as any;
+  if (featuredRes.data && featuredRes.data.length > 0) {
+    projectList = featuredRes.data as any;
+  }
+
+  if (typeof countRes.count === 'number') {
+    totalProjects = countRes.count;
   }
 } catch {
   // Supabase not configured — use static data
 }
+
+const ctaHref = 'https://cal.com/jiale-cheng-fgvthq';
+const emailHref = 'mailto:yuttokb2@gmail.com?subject=Proyecto%20freelance%20-%20';
+const servicesHref = '/es/servicios';
 ---
 
-<Layout title="Jiale Cheng | Senior Data Scientist" lang="es">
+<Layout
+  title="Jiale Cheng | Consultor IA Freelance · Agentes LLM y Automatización"
+  lang="es"
+  description="Consultor freelance senior en IA generativa, agentes LLM y automatización para empresas. Actualmente Senior Data Scientist en CoverWallet (Aon). Asíncrono, por objetivos, sprints quincenales."
+  altEs="/es"
+  altEn="/en"
+  jsonLd={[
+    {
+      '@context': 'https://schema.org',
+      '@type': 'ProfessionalService',
+      name: 'Jiale Cheng — Consultoría IA y Automatización',
+      description: 'Consultor freelance senior en IA generativa, agentes LLM y automatización para PYMEs y scale-ups.',
+      url: 'https://jialecheng.es/es',
+      image: 'https://jialecheng.es/images/profile.jpeg',
+      areaServed: ['ES', 'EU', 'UK', 'LATAM'],
+      serviceType: ['AI Consulting', 'LLM Integration', 'Process Automation', 'AI Agents'],
+      provider: { '@type': 'Person', name: 'Jiale Cheng' },
+    },
+  ]}
+>
 
-  <main class="relative w-full min-h-screen flex flex-col items-center justify-center pt-24 md:pt-36 pb-20 px-4">
+  <Hero
+    lang="es"
+    bio_p1={hero.bio_p1}
+    bio_p2={hero.bio_p2}
+    btn_primary={hero.btn_primary}
+    ctaHref={ctaHref}
+    jobs={jobList}
+  />
 
-    <div class="fade-up mb-6 md:mb-8 inline-flex items-center justify-center px-4 py-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/[0.08] backdrop-blur-sm">
-      <span class="flex h-2 w-2 rounded-full bg-cyan-400 mr-2 animate-pulse"></span>
-      <span class="text-cyan-300 text-xs font-mono tracking-widest uppercase">Disponible para nuevos proyectos</span>
-    </div>
+  <Logos lang="es" />
 
-    <div class="fade-up relative group mb-6 md:mb-8">
-      <div class="absolute -inset-1 bg-gradient-to-r from-cyan-500 via-blue-500 to-purple-600 rounded-full blur-md opacity-70 group-hover:opacity-100 transition duration-700 animate-pulse"></div>
-      <div class="relative w-28 h-28 sm:w-36 sm:h-36 md:w-44 md:h-44 rounded-full overflow-hidden ring-2 ring-slate-900/50 shadow-2xl">
-        <img
-          src="/images/profile.jpeg"
-          alt="Jiale Cheng"
-          class="w-full h-full object-cover object-[center_20%] grayscale hover:grayscale-0 transition-all duration-500"
-        />
-      </div>
-    </div>
+  <Scope lang="es" />
 
-    <div class="z-10 w-full text-center max-w-5xl mx-auto space-y-4 md:space-y-6">
+  <ServicesTeaser lang="es" ctaHref={ctaHref} />
 
-      <h1 class="fade-up text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-extrabold tracking-tighter">
-        <span class="bg-clip-text text-transparent bg-gradient-to-r from-white via-cyan-100 to-cyan-500 animate-gradient-x">
-          Jiale Cheng
-        </span>
-      </h1>
+  <Process lang="es" />
 
-      <div class="fade-up w-full overflow-hidden flex items-center justify-center" style="min-height:2rem">
-        <h2 class="typewriter-text text-cyan-400 md:tracking-[0.2em] text-xs md:text-sm font-mono uppercase">
-          {hero.tagline}
-        </h2>
-      </div>
+  <Projects title={staticProjects.title} projects={projectList as any} lang="es" totalCount={totalProjects} />
 
-      <div class="fade-up relative group max-w-3xl mx-auto">
-        <div class="absolute -inset-px bg-gradient-to-r from-cyan-600/40 to-purple-600/30 rounded-2xl blur-sm opacity-0 group-hover:opacity-100 transition duration-700"></div>
-        <div class="relative bg-[#0a0a0a]/90 ring-1 ring-slate-800/60 rounded-xl p-4 md:p-7 text-left shadow-2xl">
-          <p class="text-slate-300 text-sm md:text-base lg:text-lg leading-relaxed font-light" set:html={hero.bio_p1}></p>
-          <hr class="border-slate-800/80 my-4 md:my-5" />
-          <p class="text-slate-400 text-xs md:text-sm md:text-base leading-relaxed" set:html={hero.bio_p2}></p>
-        </div>
-      </div>
+  <Skills title={staticSkills.title} groups={skillGroups} lang="es" />
 
-      <div class="fade-up flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4 justify-center items-center pt-2 md:pt-4">
-        <a
-          href="https://www.linkedin.com/in/jiale-cheng-861375184"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="relative w-full sm:w-auto px-7 py-3 sm:py-3.5 rounded-full bg-white text-black font-bold hover:scale-105 transition-transform shadow-[0_0_20px_rgba(255,255,255,0.2)] hover:shadow-[0_0_30px_rgba(255,255,255,0.4)] text-sm text-center"
-        >
-          {hero.btn_linkedin}
-        </a>
-        <a
-          href="mailto:yuttokb2@gmail.com"
-          class="w-full sm:w-auto px-7 py-3 sm:py-3.5 rounded-full border border-slate-700 text-slate-300 hover:text-cyan-300 hover:border-cyan-500/60 transition-all bg-slate-900/40 hover:bg-cyan-950/20 text-sm text-center"
-        >
-          {hero.btn_email}
-        </a>
-        <a
-          href="/blog/"
-          class="w-full sm:w-auto px-7 py-3 sm:py-3.5 rounded-full border border-slate-800 text-slate-500 hover:text-slate-300 hover:border-slate-600 transition-all text-sm font-mono text-center"
-        >
-          Blog →
-        </a>
-      </div>
+  <Experience title={staticExperience.title} jobs={jobList} lang="es" />
 
-    </div>
+  <FAQ lang="es" items={faqTeaser.items} />
 
-    <div class="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 opacity-30">
-      <span class="text-xs font-mono text-slate-600 tracking-widest uppercase">scroll</span>
-      <div class="w-px h-8 bg-gradient-to-b from-slate-600 to-transparent animate-pulse"></div>
-    </div>
-  </main>
-
-  <Skills title={staticSkills.title} groups={skillGroups} />
-  <Projects title={staticProjects.title} projects={projectList} />
-  <Experience title={staticExperience.title} jobs={jobList} />
+  <CTA lang="es" ctaHref={ctaHref} emailHref={emailHref} servicesHref={servicesHref} />
 
 </Layout>

@@ -1,13 +1,14 @@
 ---
 import BlogLayout from '../../layouts/BlogLayout.astro';
 import { createSupabaseAdmin, createSupabaseClient, db } from '../../lib/supabase';
+import { isOwner } from '../../lib/auth';
 
 // Check if user is authenticated (to show admin controls)
 let isAdmin = false;
 try {
   const supabase = createSupabaseClient(Astro.request, Astro.cookies);
   const { data: { user } } = await supabase.auth.getUser();
-  isAdmin = !!user;
+  isAdmin = isOwner(user);
 } catch {}
 
 const admin = createSupabaseAdmin();
@@ -22,120 +23,120 @@ if (!isAdmin) query = query.eq('published', true);
 const { data: posts, error } = await query;
 
 const formatDate = (iso: string) =>
-  new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+  new Date(iso).toLocaleDateString('en-GB', { year: 'numeric', month: 'short', day: '2-digit' });
 
-const featured = posts?.[0];
-const rest = posts?.slice(1) ?? [];
+const total = posts?.length ?? 0;
 ---
 
-<BlogLayout title="Blog — Jiale Cheng" description="Thoughts on machine learning, data engineering, and AI in practice.">
+<BlogLayout title="Blog" description="Thoughts on machine learning, data engineering, and AI in practice.">
 
-  <!-- Hero header -->
-  <div class="list-hero">
-    <p class="list-eyebrow fade-up">Writing</p>
-    <div class="hero-row fade-up delay-100">
-      <h1 class="list-title">Ideas &amp; Insights</h1>
+  <section class="max-w-4xl mx-auto px-5 sm:px-6 py-16 md:py-24">
+
+    <!-- header -->
+    <div class="mb-10">
+      <p class="reveal eyebrow mb-3">Writing</p>
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <h1 class="reveal delay-1 display text-3xl md:text-5xl font-bold text-[var(--color-fg)]">
+          Notes from production
+        </h1>
+        {isAdmin && (
+          <a
+            href="/admin/posts/new"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 text-[12.5px] font-semibold bg-[var(--color-accent)] text-black hover:bg-white transition-colors"
+          >
+            + New post
+          </a>
+        )}
+      </div>
+      <p class="reveal delay-2 mt-3 text-[13px] text-[var(--color-fg-muted)] max-w-xl leading-relaxed">
+        Machine learning, data engineering and applied AI — what held up once it left the notebook.
+      </p>
+      <div class="reveal delay-2 hairline mt-6"></div>
+      <p class="reveal delay-3 mt-3 text-[11px] uppercase tracking-[0.18em] text-[var(--color-fg-dim)] tabular-nums">
+        {total} {total === 1 ? 'entry' : 'entries'}
+      </p>
       {isAdmin && (
-        <a href="/admin/posts/new" class="btn-new-post">
-          + New post
-        </a>
+        <p class="mt-2 text-[11px] text-[var(--color-accent)]">
+          ▸ admin mode — drafts visible ·
+          <a href="/admin/posts" class="underline underline-offset-2 hover:text-white">manage all posts</a>
+        </p>
       )}
     </div>
-    <p class="list-subtitle fade-up delay-200">
-      Machine learning, data engineering, and applied AI—from research to production.
-    </p>
-    {isAdmin && (
-      <p class="admin-hint fade-up delay-300">
-        Admin mode — drafts visible &nbsp;·&nbsp; <a href="/admin/posts">Manage all posts →</a>
+
+    <!-- error -->
+    {error && (
+      <div class="frame p-5 mb-8">
+        <span class="frame-label" style="color: var(--color-danger);">error</span>
+        <p class="text-[14px] text-[var(--color-fg)] mb-1">Could not connect to Supabase</p>
+        <p class="text-[12.5px] text-[var(--color-fg-muted)]">{error.message}</p>
+      </div>
+    )}
+
+    <!-- empty -->
+    {(!posts || posts.length === 0) && !error && (
+      <p class="frame px-4 py-8 text-sm text-[var(--color-fg-dim)]">
+        <span class="text-[var(--color-accent)]">▸</span> No articles published yet.
       </p>
     )}
-  </div>
 
-  <!-- Error state -->
-  {error && (
-    <div class="error-box">
-      <div class="error-card">
-        <p class="error-title">Could not connect to Supabase</p>
-        <p class="error-msg">{error.message}</p>
-        <p class="error-hint">
-          Run <code>supabase/migrate-to-public.sql</code> in your Supabase SQL Editor
-          to set up the tables in the <code>public</code> schema.
-        </p>
-      </div>
-    </div>
-  )}
+    <!-- index of posts: real anchors, so keyboard, middle-click and crawlers all work -->
+    {posts && posts.length > 0 && (
+      <div class="reveal delay-3 frame divide-y divide-[var(--rule)]">
+        {posts.map((post, i) => (
+          <a
+            href={`/blog/${post.slug}`}
+            class="group block px-4 py-4 hover:bg-white/[0.02] transition-colors"
+          >
+            <div class="flex items-start gap-3">
+              <span class="mt-0.5 text-[var(--color-accent)] opacity-40 group-hover:opacity-100 transition-opacity shrink-0">▸</span>
 
-  <!-- Empty state -->
-  {(!posts || posts.length === 0) && !error && (
-    <div class="empty-state">No articles published yet. Check back soon.</div>
-  )}
+              <span class="shrink-0 w-[6.5rem] hidden sm:block text-[11px] tabular-nums text-[var(--color-fg-dim)] pt-0.5">
+                {formatDate(post.created_at)}
+              </span>
 
-  <!-- Posts -->
-  {posts && posts.length > 0 && (
-    <div class="posts-grid">
+              <span class="flex-1 min-w-0">
+                <span class="flex flex-wrap items-baseline gap-x-2">
+                  <span class="text-[15px] text-[var(--color-fg)] group-hover:text-[var(--color-accent)] transition-colors">
+                    {post.title || '(Untitled)'}
+                  </span>
+                  {i === 0 && post.published && (
+                    <span class="text-[9px] tracking-[0.16em] text-[var(--color-accent)] border border-[var(--rule-hot)] px-1.5 py-0.5">
+                      LATEST
+                    </span>
+                  )}
+                  {isAdmin && !post.published && (
+                    <span class="text-[9px] tracking-[0.16em] text-[var(--color-accent-2)] border border-[var(--color-accent-2)]/40 px-1.5 py-0.5">
+                      DRAFT
+                    </span>
+                  )}
+                </span>
 
-      <!-- Featured (latest) post -->
-      {featured && (
-        <div
-          class={`post-featured${!featured.published ? ' post-draft' : ''}`}
-          onclick={`window.location.href='/blog/${featured.slug}'`}
-          style="cursor:pointer"
-        >
-          <div class="post-featured-badges">
-            <span class="post-tag">Latest</span>
-            {isAdmin && !featured.published && <span class="draft-tag">Draft</span>}
-          </div>
-          <h2>{featured.title || '(Untitled)'}</h2>
-          {featured.summary ? <p>{featured.summary}</p> : null}
-          <div class="post-meta">
-            <span>{formatDate(featured.created_at)}</span>
-            <span class="dot">·</span>
-            <span>{featured.reading_time} min read</span>
-            {isAdmin && (
-              <a
-                href={`/admin/posts/${featured.id}`}
-                class="edit-link"
-                onclick="event.stopPropagation()"
-              >
-                Edit
-              </a>
-            )}
-          </div>
-        </div>
-      )}
-
-      <!-- Remaining posts grid -->
-      {rest.length > 0 && (
-        <div class="posts-list">
-          {rest.map((post) => (
-            <div
-              class={`post-card${!post.published ? ' post-draft' : ''}`}
-              onclick={`window.location.href='/blog/${post.slug}'`}
-              style="cursor:pointer"
-            >
-              {isAdmin && !post.published && <span class="draft-tag">Draft</span>}
-              <h2>{post.title || '(Untitled)'}</h2>
-              {post.summary ? <p>{post.summary}</p> : null}
-              <div class="post-meta">
-                <span>{formatDate(post.created_at)}</span>
-                <span class="dot">·</span>
-                <span>{post.reading_time} min read</span>
-                {isAdmin && (
-                  <a
-                    href={`/admin/posts/${post.id}`}
-                    class="edit-link"
-                    onclick="event.stopPropagation()"
-                  >
-                    Edit
-                  </a>
+                {post.summary && (
+                  <span class="block mt-1 text-[12.5px] text-[var(--color-fg-muted)] leading-relaxed line-clamp-2">
+                    {post.summary}
+                  </span>
                 )}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
 
-    </div>
-  )}
+                <span class="block sm:hidden mt-1.5 text-[11px] tabular-nums text-[var(--color-fg-dim)]">
+                  {formatDate(post.created_at)}
+                </span>
+              </span>
+
+              <span class="shrink-0 text-[11px] tabular-nums text-[var(--color-fg-dim)] pt-0.5">
+                {post.reading_time} min
+              </span>
+            </div>
+          </a>
+        ))}
+      </div>
+    )}
+
+    {isAdmin && posts && posts.length > 0 && (
+      <p class="mt-4 text-[11px] text-[var(--color-fg-dim)]">
+        Editing lives in <a href="/admin/posts" class="text-[var(--color-accent)] underline underline-offset-2">the admin panel</a> — kept out of the reading view on purpose.
+      </p>
+    )}
+
+  </section>
 
 </BlogLayout>

@@ -2,8 +2,11 @@ import { createServerClient, parseCookieHeader } from '@supabase/ssr';
 import { createClient } from '@supabase/supabase-js';
 import type { AstroCookies } from 'astro';
 
+export type ProjectType = 'corporate' | 'side-project' | 'teaching' | 'research' | 'freelance' | 'oss';
+
 export interface Project {
   id: string;
+  slug: string | null;
   title: string;
   company: string;
   period: string;
@@ -16,9 +19,22 @@ export interface Project {
   repo_url: string | null;
   preview_image: string | null;
   display_order: number;
+  project_type: ProjectType;
+  featured: boolean;
+  content: string | null;
+  tags: string[];
   created_at: string;
   updated_at: string;
 }
+
+export const PROJECT_TYPE_META: Record<ProjectType, { es: string; en: string; emoji: string }> = {
+  'corporate':    { es: 'Corporativo', en: 'Corporate',    emoji: '🏢' },
+  'freelance':    { es: 'Freelance',   en: 'Freelance',    emoji: '💼' },
+  'side-project': { es: 'Side',        en: 'Side',         emoji: '🛠️' },
+  'teaching':     { es: 'Docencia',    en: 'Teaching',     emoji: '🎓' },
+  'research':     { es: 'Research',    en: 'Research',     emoji: '⚛️' },
+  'oss':          { es: 'Open Source', en: 'Open Source',  emoji: '🌐' },
+};
 
 export interface Post {
   id: string;
