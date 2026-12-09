@@ -1,3 +1,11 @@
 ---
-return Astro.redirect('/en');
+// Root sends visitors to their own language instead of always English,
+// so links that can't know the locale (the blog, shared URLs) land correctly.
+const accept = Astro.request.headers.get('accept-language') ?? '';
+const prefersSpanish = accept
+  .split(',')
+  .map((part) => part.trim().toLowerCase())
+  .some((tag) => tag.startsWith('es'));
+
+return Astro.redirect(prefersSpanish ? '/es' : '/en', 302);
 ---

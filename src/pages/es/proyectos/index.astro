@@ -1,0 +1,104 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import { createSupabaseAdmin, db } from '../../../lib/supabase';
+import ProjectsListClient from '../../../components/ProjectsListClient';
+
+const admin = createSupabaseAdmin();
+const { data: projects } = await db(admin)
+  .from('projects')
+  .select('*')
+  .order('display_order', { ascending: true });
+
+const list = (projects ?? []) as any[];
+
+// Aggregate stats
+const totalProjects = list.length;
+const yearsExperience = 5;
+const totalCompanies = new Set(list.map((p) => p.company)).size;
+const allTags = list.flatMap((p) => p.tags ?? []);
+const techCount = new Set(list.flatMap((p) => p.technologies ?? [])).size;
+---
+
+<Layout
+  title="Proyectos | Jiale Cheng — Consultor IA y Data Science"
+  lang="es"
+  description="Portfolio completo: proyectos corporate, side projects, docencia y research. GenAI, agentes LLM, automatización y plataforma de datos."
+  altEs="/es/proyectos"
+  altEn="/en/projects"
+>
+
+  <main class="relative w-full pt-28 md:pt-36 pb-24 px-4">
+
+    <!-- Hero -->
+    <section class="max-w-5xl mx-auto text-center">
+      <div class="fade-up inline-flex items-center gap-2 mb-6 px-4 py-1.5 rounded-full border border-accent/30 bg-accent/[0.08] backdrop-blur-sm">
+        <span class="text-accent text-xs font-mono tracking-widest uppercase">Trabajo</span>
+      </div>
+
+      <h1 class="fade-up text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tighter mb-5">
+        <span class="bg-clip-text text-transparent bg-gradient-to-r from-white via-accent to-accent animate-gradient-x">
+          Proyectos
+        </span>
+      </h1>
+
+      <p class="fade-up text-slate-300 text-base md:text-lg leading-relaxed max-w-3xl mx-auto mb-10 md:mb-14">
+        Desde plataformas de datos procesando miles de millones de transacciones, hasta agentes IA, side projects y research en física computacional.
+      </p>
+
+      <!-- Stats bar -->
+      <div class="fade-up grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 max-w-4xl mx-auto mb-14 md:mb-20">
+        <div class="bg-[#15161b]/70 ring-1 ring-slate-800/60 rounded-lg p-4 md:p-5">
+          <div class="text-3xl md:text-4xl font-extrabold text-white">{totalProjects}</div>
+          <div class="text-xs font-mono text-slate-500 uppercase tracking-widest mt-1">Proyectos</div>
+        </div>
+        <div class="bg-[#15161b]/70 ring-1 ring-slate-800/60 rounded-lg p-4 md:p-5">
+          <div class="text-3xl md:text-4xl font-extrabold text-white">{yearsExperience}+</div>
+          <div class="text-xs font-mono text-slate-500 uppercase tracking-widest mt-1">Años exp.</div>
+        </div>
+        <div class="bg-[#15161b]/70 ring-1 ring-slate-800/60 rounded-lg p-4 md:p-5">
+          <div class="text-3xl md:text-4xl font-extrabold text-white">{totalCompanies}</div>
+          <div class="text-xs font-mono text-slate-500 uppercase tracking-widest mt-1">Empresas</div>
+        </div>
+        <div class="bg-[#15161b]/70 ring-1 ring-slate-800/60 rounded-lg p-4 md:p-5">
+          <div class="text-3xl md:text-4xl font-extrabold text-white">{techCount}+</div>
+          <div class="text-xs font-mono text-slate-500 uppercase tracking-widest mt-1">Tecnologías</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- List with filters -->
+    <section class="max-w-7xl mx-auto">
+      <ProjectsListClient projects={list} lang="es" client:load />
+    </section>
+
+    <!-- Final CTA -->
+    <section class="max-w-3xl mx-auto mt-24 md:mt-32 text-center">
+      <h2 class="fade-up text-2xl md:text-4xl font-extrabold tracking-tighter mb-4">
+        <span class="bg-clip-text text-transparent bg-gradient-to-r from-white to-accent">
+          ¿Tienes un proyecto parecido?
+        </span>
+      </h2>
+      <p class="fade-up text-slate-400 text-base mb-8">
+        Cuéntame qué tienes entre manos y vemos si encajo en 20 minutos.
+      </p>
+      <div class="fade-up flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
+        <a
+          href="https://cal.com/jiale-cheng-fgvthq"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="px-7 py-3.5 rounded-full bg-white text-black font-bold hover:scale-105 transition-transform text-sm"
+        >
+          Reserva llamada 20 min →
+        </a>
+        <a
+          href="/es/servicios"
+          class="px-7 py-3.5 rounded-full border border-accent/50 text-accent hover:text-white hover:border-accent/80 transition-all text-sm font-mono"
+        >
+          Ver paquetes →
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+</Layout>

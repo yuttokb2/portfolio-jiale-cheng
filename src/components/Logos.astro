@@ -1,0 +1,58 @@
+---
+interface Props {
+  lang: 'en' | 'es';
+}
+const { lang } = Astro.props;
+
+const t = {
+  en: {
+    eyebrow: 'Track record',
+    title: 'Regulated banking, pharma, insurance, education',
+    // The role under each name makes the nature of the relationship self-evident;
+    // spelling it out reads defensive.
+    sub: 'Environments that taught me what survives an audit and what breaks in production.',
+  },
+  es: {
+    eyebrow: 'Trayectoria',
+    title: 'Banca regulada, farma, seguros, formación',
+    sub: 'Entornos donde aprendí qué aguanta una auditoría y qué se rompe en producción.',
+  },
+};
+const c = t[lang];
+
+// Only companies corroborated by the experience record or the bio.
+// `note` states the actual relationship so nothing here can be read as a client win.
+const orgs = [
+  { name: 'CoverWallet (Aon)', note: { en: 'Senior Data Scientist', es: 'Senior Data Scientist' } },
+  { name: 'ThetaRay',          note: { en: 'Lead Data Scientist',   es: 'Lead Data Scientist' } },
+  { name: 'InsudPharma',       note: { en: 'Data Scientist',        es: 'Data Scientist' } },
+  { name: 'Management Solutions', note: { en: 'Data Scientist',     es: 'Data Scientist' } },
+  { name: 'Santander',         note: { en: 'projects led via ThetaRay', es: 'proyectos liderados vía ThetaRay' } },
+  { name: 'Ironhack',          note: { en: 'AI Teacher',            es: 'Profesor de IA' } },
+];
+---
+
+<section class="relative py-14 md:py-20">
+  <div class="max-w-6xl mx-auto px-5 sm:px-6">
+
+    <div class="mb-8 max-w-2xl">
+      <p class="reveal eyebrow mb-3">{c.eyebrow}</p>
+      <h2 class="reveal delay-1 display text-xl md:text-2xl font-semibold text-[var(--color-fg)] mb-2">
+        {c.title}
+      </h2>
+      <p class="reveal delay-2 text-[13px] text-[var(--color-fg-muted)] leading-relaxed">
+        {c.sub}
+      </p>
+    </div>
+
+    <div class="reveal delay-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-[var(--rule)] border border-[var(--rule)]">
+      {orgs.map((o) => (
+        <div class="bg-[var(--color-bg)] px-4 py-3.5 hover:bg-[var(--color-bg-elev)] transition-colors">
+          <p class="text-[14px] text-[var(--color-fg)]">{o.name}</p>
+          <p class="text-[11px] text-[var(--color-fg-dim)] mt-0.5">{o.note[lang]}</p>
+        </div>
+      ))}
+    </div>
+
+  </div>
+</section>

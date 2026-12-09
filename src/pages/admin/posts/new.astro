@@ -1,5 +1,6 @@
 ---
 import AdminLayout from '../../../layouts/AdminLayout.astro';
+import PostEditorEnhancements from '../../../components/PostEditorEnhancements.astro';
 import { createSupabaseAdmin, db, estimateReadingTime, slugify } from '../../../lib/supabase';
 
 let formError: string | null = null;
@@ -98,4 +99,5 @@ if (Astro.request.method === 'POST') {
       </div>
     </form>
   </div>
+  <PostEditorEnhancements />
 </AdminLayout>

@@ -1,0 +1,156 @@
+---
+interface Props {
+  lang: 'en' | 'es';
+}
+const { lang } = Astro.props;
+
+const t = {
+  en: {
+    eyebrow: 'How I work',
+    title: 'No endless meetings. No invoice surprises.',
+    sub: 'A predictable rhythm that turns your problem into a shipped system, fast.',
+    steps: [
+      {
+        n: '01',
+        title: 'Discovery call',
+        body: 'We dig into your business, your problem, and whether AI actually fits. If it doesn’t, I’ll tell you — I don’t sell projects that don’t add value.',
+        meta: '20–90 min · Free',
+      },
+      {
+        n: '02',
+        title: 'Fixed-price proposal in 48h',
+        body: 'You get scope, deliverables, timeline, fixed price, and terms in writing. No fine print. No hourly guessing.',
+        meta: 'Within 48 hours',
+      },
+      {
+        n: '03',
+        title: 'Two-week sprints',
+        body: '50% upfront, kickoff, Friday demo with real progress. Async by default — Slack + Loom, zero status meetings.',
+        meta: '2-week cadence',
+      },
+      {
+        n: '04',
+        title: 'Delivery + handover',
+        body: 'Code, docs, deployment, and team training. 30 days of post-delivery support included so you ship with confidence.',
+        meta: '30 days support',
+      },
+    ],
+  },
+  es: {
+    eyebrow: 'Cómo trabajo',
+    title: 'Sin reuniones eternas. Sin sorpresas en factura.',
+    sub: 'Un ritmo predecible que convierte tu problema en un sistema entregado, rápido.',
+    steps: [
+      {
+        n: '01',
+        title: 'Llamada de descubrimiento',
+        body: 'Entendemos tu negocio, tu problema y si la IA encaja de verdad. Si no encaja, te lo digo — no vendo proyectos que no aportan.',
+        meta: '20–90 min · Gratis',
+      },
+      {
+        n: '02',
+        title: 'Propuesta cerrada en 48h',
+        body: 'Recibes alcance, entregables, plazos, precio fijo y condiciones por escrito. Sin letra pequeña. Sin horas a ciegas.',
+        meta: 'En 48 horas',
+      },
+      {
+        n: '03',
+        title: 'Sprints quincenales',
+        body: 'Anticipo 50%, kickoff, demo cada viernes con avance real. Asíncrono por defecto — Slack + Loom, cero reuniones de status.',
+        meta: 'Cadencia 2 sem',
+      },
+      {
+        n: '04',
+        title: 'Entrega + handover',
+        body: 'Código, docs, despliegue y formación. 30 días de soporte post-entrega incluidos para que lances con confianza.',
+        meta: '30 días de soporte',
+      },
+    ],
+  },
+};
+const c = t[lang];
+---
+
+<section id="process" class="relative py-20 md:py-28 overflow-hidden">
+  <div class="max-w-6xl mx-auto px-5 sm:px-6">
+    <div class="text-center max-w-2xl mx-auto mb-14">
+      <p class="reveal text-[11px] font-mono uppercase tracking-widest text-accent/80 mb-3">
+        {c.eyebrow}
+      </p>
+      <h2 class="reveal delay-1 text-3xl md:text-5xl font-bold tracking-tight text-gradient mb-4">
+        {c.title}
+      </h2>
+      <p class="reveal delay-2 text-white/55 text-sm md:text-base">
+        {c.sub}
+      </p>
+    </div>
+
+    <div class="relative">
+      <!-- connecting line desktop -->
+      <div class="hidden md:block absolute top-[2.75rem] left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
+
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 md:gap-5">
+        {c.steps.map((step, i) => (
+          <div class="reveal" style={`transition-delay: ${i * 0.08}s`}>
+            <div class="relative h-full glass rounded-lg p-5 md:p-6 lift shine">
+              <!-- step number bubble -->
+              <div class="relative mb-5">
+                <div class="relative z-10 inline-flex items-center justify-center w-11 h-11 rounded-full bg-[#0a0c12] border border-white/10 text-accent font-mono font-bold text-sm">
+                  {step.n}
+                </div>
+                <span class="hidden md:block absolute top-1/2 left-11 -translate-y-1/2 ml-1 h-px w-[calc(100vw/4-3rem)] bg-white/5"></span>
+              </div>
+
+              <h3 class="text-base md:text-lg font-semibold text-white mb-2 leading-snug">
+                {step.title}
+              </h3>
+              <p class="text-[13px] text-white/55 leading-relaxed mb-4">
+                {step.body}
+              </p>
+              <div class="pt-3 border-t border-white/5">
+                <span class="text-[10px] font-mono uppercase tracking-widest text-white/35">
+                  {step.meta}
+                </span>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <!-- Guarantee strip -->
+    <div class="reveal mt-10 md:mt-14">
+      <div class="relative overflow-hidden rounded-lg border border-white/[0.06]">
+        <div class="absolute inset-0 grid-bg opacity-30"></div>
+        <div class="absolute inset-0" style="background: linear-gradient(135deg, rgba(169,200,234,0.06), rgba(129,140,248,0.05));"></div>
+        <div class="relative p-5 md:p-7 flex flex-col md:flex-row items-start md:items-center gap-4 md:gap-6">
+          <div class="flex items-center gap-3">
+            <span class="relative flex h-9 w-9 items-center justify-center rounded-full bg-accent/10 text-accent">
+              <span class="absolute inset-0 rounded-full pulse-ring"></span>
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+            </span>
+            <div>
+              <p class="text-sm md:text-base font-semibold text-white">
+                {lang === 'en' ? 'First-sprint refund guarantee' : 'Garantía de devolución en el primer sprint'}
+              </p>
+              <p class="text-xs text-white/50 mt-0.5">
+                {lang === 'en'
+                  ? 'If at the end of sprint 1 you don’t see clear value, I refund the upfront and we part as friends.'
+                  : 'Si al cierre del primer sprint no ves valor claro, devuelvo el anticipo y cerramos sin drama.'}
+              </p>
+            </div>
+          </div>
+          <a
+            href={lang === 'en' ? '/en/services' : '/es/servicios'}
+            class="md:ml-auto inline-flex items-center gap-1.5 text-xs font-mono text-accent hover:text-accent"
+          >
+            {lang === 'en' ? 'Read full services →' : 'Ver servicios completos →'}
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>

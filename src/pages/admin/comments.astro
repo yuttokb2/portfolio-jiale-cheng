@@ -1,0 +1,165 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { createSupabaseAdmin, db } from '../../lib/supabase';
+
+const admin = createSupabaseAdmin();
+let actionError: string | null = null;
+let notice: string | null = null;
+
+// Protected by middleware — every /admin route, POSTs included, requires a session.
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const id = String(form.get('id') ?? '');
+  const action = String(form.get('action') ?? '');
+
+  if (!id) {
+    actionError = 'Missing comment id';
+  } else if (action === 'hide' || action === 'show') {
+    const { error } = await db(admin)
+      .from('post_comments')
+      .update({ visible: action === 'show' })
+      .eq('id', id);
+    error ? (actionError = error.message) : (notice = action === 'hide' ? 'Comment hidden' : 'Comment restored');
+  } else if (action === 'delete') {
+    const { error } = await db(admin).from('post_comments').delete().eq('id', id);
+    error ? (actionError = error.message) : (notice = 'Comment deleted');
+  } else {
+    actionError = 'Unknown action';
+  }
+}
+
+const filter = Astro.url.searchParams.get('filter') ?? 'all';
+
+let query = db(admin)
+  .from('post_comments')
+  .select('id, author_name, body, visible, created_at, post_id, posts(title, slug)')
+  .order('created_at', { ascending: false })
+  .limit(300);
+
+if (filter === 'hidden') query = query.eq('visible', false);
+if (filter === 'visible') query = query.eq('visible', true);
+
+const { data: comments, error } = await query;
+
+const total = comments?.length ?? 0;
+const hiddenCount = comments?.filter((c: any) => !c.visible).length ?? 0;
+
+const fmt = (iso: string) =>
+  new Date(iso).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+const tabs = [
+  { key: 'all', label: 'All' },
+  { key: 'visible', label: 'Visible' },
+  { key: 'hidden', label: 'Hidden' },
+];
+---
+
+<AdminLayout title="Comments" breadcrumb="comments">
+  <div class="page-header">
+    <h1 class="page-title">Comments</h1>
+    <span style="font-size: 0.78rem; color: #6e6d78;">
+      {total} shown · {hiddenCount} hidden
+    </span>
+  </div>
+
+  {actionError && <div class="error-alert">{actionError}</div>}
+  {notice && <div class="notice-alert">{notice}</div>}
+  {error && <div class="error-alert">{error.message}</div>}
+
+  <div class="tabs">
+    {tabs.map((t) => (
+      <a href={`/admin/comments?filter=${t.key}`} class={`tab${filter === t.key ? ' is-active' : ''}`}>
+        {t.label}
+      </a>
+    ))}
+  </div>
+
+  {total === 0 ? (
+    <div class="empty-state">
+      <div class="empty-state-icon">◻</div>
+      <p class="empty-state-text">No comments here yet.</p>
+    </div>
+  ) : (
+    <div class="comment-list">
+      {comments!.map((c: any) => (
+        <article class={`comment${c.visible ? '' : ' is-hidden'}`}>
+          <div class="comment-head">
+            <span class="comment-author">{c.author_name}</span>
+            <span class="comment-date">{fmt(c.created_at)}</span>
+            {!c.visible && <span class="badge-hidden">hidden</span>}
+            {c.posts?.slug && (
+              <a class="comment-post" href={`/blog/${c.posts.slug}`} target="_blank" rel="noopener noreferrer">
+                {c.posts.title} ↗
+              </a>
+            )}
+          </div>
+
+          <p class="comment-body">{c.body}</p>
+
+          <div class="comment-actions">
+            <form method="POST">
+              <input type="hidden" name="id" value={c.id} />
+              <input type="hidden" name="action" value={c.visible ? 'hide' : 'show'} />
+              <button type="submit" class="btn-secondary">{c.visible ? 'Hide' : 'Restore'}</button>
+            </form>
+            <form method="POST" onsubmit="return confirm('Delete this comment permanently?')">
+              <input type="hidden" name="id" value={c.id} />
+              <input type="hidden" name="action" value="delete" />
+              <button type="submit" class="btn-danger">Delete</button>
+            </form>
+          </div>
+        </article>
+      ))}
+    </div>
+  )}
+</AdminLayout>
+
+<style>
+  .tabs { display: flex; gap: 8px; margin-bottom: 20px; }
+  .tab {
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #a3a2ac;
+    font-size: 0.78rem;
+    text-decoration: none;
+  }
+  .tab:hover { color: #e9e7e3; }
+  .tab.is-active { background: rgba(169, 200, 234, 0.14); border-color: rgba(169, 200, 234, 0.4); color: #a9c8ea; }
+
+  .notice-alert {
+    padding: 10px 14px;
+    border-radius: 10px;
+    margin-bottom: 16px;
+    font-size: 0.82rem;
+    background: rgba(179, 214, 192, 0.1);
+    border: 1px solid rgba(179, 214, 192, 0.3);
+    color: #b3d6c0;
+  }
+
+  .comment-list { display: flex; flex-direction: column; gap: 12px; }
+  .comment {
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: rgba(28, 30, 37, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .comment.is-hidden { opacity: 0.55; border-style: dashed; }
+  .comment-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+  .comment-author { font-size: 0.86rem; font-weight: 600; color: #e9e7e3; }
+  .comment-date { font-size: 0.72rem; color: #6e6d78; }
+  .badge-hidden {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    padding: 2px 7px;
+    border-radius: 999px;
+    border: 1px solid rgba(232, 185, 164, 0.4);
+    color: #e8b9a4;
+  }
+  .comment-post { margin-left: auto; font-size: 0.72rem; color: #a9c8ea; text-decoration: none; }
+  .comment-post:hover { text-decoration: underline; }
+  .comment-body { font-size: 0.88rem; line-height: 1.6; color: #cfcdd6; white-space: pre-wrap; margin-bottom: 12px; }
+  .comment-actions { display: flex; gap: 8px; }
+  .comment-actions form { margin: 0; }
+</style>

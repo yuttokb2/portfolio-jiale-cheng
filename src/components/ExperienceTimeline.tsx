@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { useState } from 'react';
 
 interface Job {
   date: string;
@@ -11,165 +11,116 @@ interface Job {
 
 interface Props {
   jobs: Job[];
+  lang?: 'en' | 'es';
 }
 
-const cardVariants = {
-  hidden: { opacity: 0, x: -24 },
-  visible: (i: number) => ({
-    opacity: 1,
-    x: 0,
-    transition: { duration: 0.5, ease: 'easeOut', delay: i * 0.1 },
-  }),
-};
+const COPY = {
+  es: { expandAll: 'expandir todo', collapseAll: 'plegar todo', active: 'ACTIVO', entries: 'entradas' },
+  en: { expandAll: 'expand all', collapseAll: 'collapse all', active: 'ACTIVE', entries: 'entries' },
+} as const;
 
-export default function ExperienceTimeline({ jobs }: Props) {
-  // Separate current from past so current always shows first as "pinned"
-  const current = jobs.filter(j => j.current);
-  const past = jobs.filter(j => !j.current);
-  const ordered = [...current, ...past];
+export default function ExperienceTimeline({ jobs, lang = 'es' }: Props) {
+  const ordered = [...jobs.filter((j) => j.current), ...jobs.filter((j) => !j.current)];
+  // current role starts open — everything else is opt-in detail
+  const [open, setOpen] = useState<Set<number>>(
+    () => new Set(ordered.map((j, i) => (j.current ? i : -1)).filter((i) => i >= 0))
+  );
+  const t = COPY[lang];
+  const allOpen = open.size === ordered.length;
+
+  const toggle = (i: number) =>
+    setOpen((prev) => {
+      const next = new Set(prev);
+      next.has(i) ? next.delete(i) : next.add(i);
+      return next;
+    });
 
   return (
-    <div className="relative max-w-3xl mx-auto">
-
-      {/* Vertical timeline line */}
-      <div
-        style={{
-          position: 'absolute',
-          left: '1.75rem',
-          top: 0,
-          bottom: 0,
-          width: '1px',
-          background: 'linear-gradient(to bottom, rgba(34,211,238,0.5), rgba(71,85,105,0.3), transparent)',
-          pointerEvents: 'none',
-        }}
-      />
-
-      {ordered.map((job, i) => (
-        <motion.div
-          key={`${job.company}-${i}`}
-          custom={i}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.25 }}
-          variants={cardVariants}
-          className="relative pl-12 sm:pl-20 mb-6"
+    <div>
+      {/* log header */}
+      <div className="flex items-center justify-between mb-3 text-[10px] uppercase tracking-[0.18em] text-[var(--color-fg-dim)]">
+        <span className="tabular-nums">
+          {ordered.length} {t.entries}
+        </span>
+        <button
+          onClick={() => setOpen(allOpen ? new Set() : new Set(ordered.map((_, i) => i)))}
+          className="hover:text-[var(--color-accent)] transition-colors"
         >
-          {/* Timeline dot */}
-          <div
-            style={{
-              position: 'absolute',
-              left: '1.25rem',
-              top: '1.5rem',
-              width: '1rem',
-              height: '1rem',
-              borderRadius: '50%',
-              border: job.current ? '2px solid #22d3ee' : '2px solid #334155',
-              background: job.current ? 'rgba(34,211,238,0.15)' : '#0d1117',
-              zIndex: 1,
-            }}
-          >
-            {job.current && (
-              <div
-                style={{
-                  position: 'absolute',
-                  inset: 0,
-                  borderRadius: '50%',
-                  background: '#22d3ee',
-                  opacity: 0.4,
-                  animation: 'ping 1.5s cubic-bezier(0,0,0.2,1) infinite',
-                }}
-              />
-            )}
-          </div>
+          {allOpen ? t.collapseAll : t.expandAll}
+        </button>
+      </div>
 
-          {/* Card */}
-          <motion.div
-            whileHover={{ y: -3, transition: { duration: 0.2 } }}
-            style={{
-              padding: '1.25rem 1.5rem',
-              borderRadius: '14px',
-              border: job.current
-                ? '1px solid rgba(34,211,238,0.22)'
-                : '1px solid rgba(51,65,85,0.6)',
-              background: job.current
-                ? 'rgba(34,211,238,0.03)'
-                : 'rgba(15,17,24,0.6)',
-              backdropFilter: 'blur(8px)',
-              transition: 'border-color 0.2s, box-shadow 0.2s',
-              cursor: 'default',
-            }}
-            onHoverStart={(e) => {
-              (e.target as HTMLElement).style.borderColor = 'rgba(34,211,238,0.35)';
-              (e.target as HTMLElement).style.boxShadow = '0 8px 30px rgba(34,211,238,0.07)';
-            }}
-            onHoverEnd={(e) => {
-              (e.target as HTMLElement).style.borderColor = job.current
-                ? 'rgba(34,211,238,0.22)'
-                : 'rgba(51,65,85,0.6)';
-              (e.target as HTMLElement).style.boxShadow = 'none';
-            }}
-          >
-            {/* Header row */}
-            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '0.5rem', gap: '1rem', flexWrap: 'wrap' }}>
-              <div>
-                <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700, color: '#f1f5f9', lineHeight: 1.3 }}>
-                  {job.title}
-                </h3>
-                <p style={{ margin: '3px 0 0', fontSize: '0.8rem', color: '#22d3ee', fontFamily: 'monospace', fontWeight: 500 }}>
-                  {job.company}
-                </p>
-              </div>
-
-              <span style={{
-                flexShrink: 0,
-                fontSize: '0.68rem',
-                fontFamily: 'monospace',
-                padding: '3px 10px',
-                borderRadius: '999px',
-                border: job.current ? '1px solid rgba(34,211,238,0.3)' : '1px solid #1e293b',
-                color: job.current ? '#67e8f9' : '#475569',
-                background: job.current ? 'rgba(34,211,238,0.06)' : 'transparent',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '5px',
-              }}>
-                {job.current && (
-                  <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#22d3ee', display: 'inline-block' }} />
-                )}
-                {job.date}
-              </span>
-            </div>
-
-            {/* Description */}
-            <p style={{ margin: '0.5rem 0 0.75rem', fontSize: '0.82rem', color: '#64748b', lineHeight: 1.65 }}>
-              {job.description}
-            </p>
-
-            {/* Tags */}
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-              {job.tags.map((tag) => (
-                <span key={tag} style={{
-                  padding: '2px 10px',
-                  fontSize: '0.68rem',
-                  fontFamily: 'monospace',
-                  borderRadius: '5px',
-                  border: '1px solid #1e293b',
-                  background: '#0d1117',
-                  color: '#475569',
-                }}>
-                  {tag}
+      <div className="frame divide-y divide-[var(--rule)]">
+        {ordered.map((job, i) => {
+          const isOpen = open.has(i);
+          return (
+            <div key={`${job.company}-${i}`} className="group">
+              <button
+                onClick={() => toggle(i)}
+                aria-expanded={isOpen}
+                className="w-full text-left px-4 py-3.5 flex items-start gap-3 hover:bg-white/[0.02] transition-colors"
+              >
+                {/* expand marker */}
+                <span
+                  className={`mt-0.5 text-[var(--color-accent)] shrink-0 transition-transform duration-200 ${
+                    isOpen ? 'rotate-90' : ''
+                  } ${job.current ? '' : 'opacity-45 group-hover:opacity-100'}`}
+                >
+                  ▸
                 </span>
-              ))}
-            </div>
-          </motion.div>
-        </motion.div>
-      ))}
 
-      <style>{`
-        @keyframes ping {
-          75%, 100% { transform: scale(2); opacity: 0; }
-        }
-      `}</style>
+                {/* date rail */}
+                <span className="shrink-0 w-[5.5rem] hidden sm:block text-[11px] tabular-nums text-[var(--color-fg-dim)] pt-0.5">
+                  {job.date}
+                </span>
+
+                <span className="flex-1 min-w-0">
+                  <span className="flex flex-wrap items-baseline gap-x-2">
+                    <span className="text-[14px] text-[var(--color-fg)] font-medium">{job.title}</span>
+                    <span className="text-[12px] text-[var(--color-accent)]">{job.company}</span>
+                  </span>
+                  <span className="sm:hidden block text-[11px] tabular-nums text-[var(--color-fg-dim)] mt-0.5">
+                    {job.date}
+                  </span>
+                </span>
+
+                {job.current && (
+                  <span className="shrink-0 flex items-center gap-1.5 px-2 py-0.5 border border-[var(--rule-hot)] text-[9px] tracking-[0.16em] text-[var(--color-accent)]">
+                    <span className="w-1 h-1 bg-[var(--color-accent)] animate-pulse" />
+                    {t.active}
+                  </span>
+                )}
+              </button>
+
+              {/* detail — grid-rows trick animates height with no JS measuring */}
+              <div
+                className="grid transition-[grid-template-rows] duration-300 ease-out"
+                style={{ gridTemplateRows: isOpen ? '1fr' : '0fr' }}
+              >
+                <div className="overflow-hidden">
+                  <div className="px-4 pb-4 sm:pl-[7.5rem]">
+                    <p className="text-[13px] leading-relaxed text-[var(--color-fg-muted)] mb-3">
+                      {job.description}
+                    </p>
+                    {job.tags.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5">
+                        {job.tags.map((tag) => (
+                          <span
+                            key={tag}
+                            className="px-2 py-0.5 text-[10.5px] border border-[var(--rule)] text-[var(--color-fg-dim)] hover:border-[var(--rule-hot)] hover:text-[var(--color-accent)] transition-colors"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }

@@ -1,0 +1,82 @@
+---
+interface Props {
+  lang: 'en' | 'es';
+  ctaHref: string;
+  emailHref: string;
+  servicesHref: string;
+}
+const { lang, ctaHref, emailHref, servicesHref } = Astro.props;
+
+const t = {
+  en: {
+    eyebrow: 'Let’s build something',
+    title: 'Stop reading. Start shipping.',
+    sub: 'A 20-minute call is enough to know if we should work together. No pitch — just signal.',
+    primary: 'Book a 20-min call',
+    secondary: 'Email me your project',
+    services: 'Or browse all packages',
+  },
+  es: {
+    eyebrow: 'Vamos a construir algo',
+    title: 'Deja de leer. Empieza a lanzar.',
+    sub: 'Una llamada de 20 minutos basta para saber si deberíamos trabajar juntos. Sin pitch — solo señal.',
+    primary: 'Reservar llamada 20 min',
+    secondary: 'Escríbeme tu proyecto',
+    services: 'O ver todos los paquetes',
+  },
+};
+const c = t[lang];
+---
+
+<section class="relative py-20 md:py-24 px-4 overflow-hidden">
+  <div class="max-w-5xl mx-auto">
+    <div class="relative reveal overflow-hidden rounded-lg border border-white/10">
+      <!-- Background layers -->
+      <div class="absolute inset-0 grid-bg opacity-30"></div>
+      <div class="absolute inset-0" style="background: radial-gradient(ellipse at top right, rgba(169,200,234,0.15), transparent 60%), radial-gradient(ellipse at bottom left, rgba(129,140,248,0.18), transparent 60%);"></div>
+      <div class="aurora-1 absolute -top-20 -right-20 w-80 h-80 rounded-full bg-accent/20 blur-[100px]"></div>
+      <div class="aurora-2 absolute -bottom-20 -left-20 w-80 h-80 rounded-full bg-accent-2/15 blur-[100px]"></div>
+
+      <div class="relative p-8 md:p-14 text-center">
+        <p class="text-[11px] font-mono uppercase tracking-widest text-accent/80 mb-3">
+          {c.eyebrow}
+        </p>
+        <h2 class="text-4xl md:text-6xl font-extrabold tracking-tight text-gradient mb-4 leading-[1.05]">
+          {c.title}
+        </h2>
+        <p class="text-white/60 max-w-xl mx-auto mb-8 text-sm md:text-base">
+          {c.sub}
+        </p>
+
+        <div class="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3">
+          <a
+            href={ctaHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="group relative w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-white text-black font-semibold text-sm hover:scale-[1.03] transition-all shadow-[0_0_0_1px_rgba(255,255,255,0.1),0_8px_30px_-8px_rgba(169,200,234,0.5)] hover:shadow-[0_0_0_1px_rgba(169,200,234,0.4),0_16px_50px_-8px_rgba(169,200,234,0.7)]"
+          >
+            {c.primary}
+            <svg class="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 9L9 3M9 3H4.5M9 3V7.5"/>
+            </svg>
+          </a>
+          <a
+            href={emailHref}
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20 text-white/85 text-sm font-medium transition-all"
+          >
+            {c.secondary}
+          </a>
+        </div>
+
+        <div class="mt-6">
+          <a
+            href={servicesHref}
+            class="text-xs font-mono text-white/45 hover:text-accent transition-colors"
+          >
+            {c.services} →
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

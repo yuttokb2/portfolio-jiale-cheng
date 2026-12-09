@@ -11,29 +11,33 @@ interface Props {
     tags: string[];
     current?: boolean;
   }[];
+  lang?: 'en' | 'es';
 }
 
-const { title, jobs } = Astro.props;
+const { title, jobs, lang = 'es' } = Astro.props;
+
+const sub = lang === 'es'
+  ? 'Registro de trayectoria. Despliega cualquier entrada para ver qué construí y con qué.'
+  : 'Career log. Expand any entry to see what I built and with what.'
 ---
 
-<section class="relative py-14 md:py-20 px-4" id="experiencia">
-  <div class="max-w-3xl mx-auto">
+<section id="about" class="relative py-20 md:py-28 px-4">
+  <div class="max-w-4xl mx-auto">
 
-    <p class="fade-up text-center font-mono text-xs tracking-widest uppercase text-cyan-500 mb-3">
-      Career
-    </p>
-
-    <h2 class="fade-up text-2xl md:text-4xl font-bold mb-4 text-center">
-      <span class="bg-clip-text text-transparent bg-gradient-to-r from-white to-cyan-400">
+    <div class="mb-8">
+      <p class="reveal eyebrow mb-3">{lang === 'es' ? 'Trayectoria' : 'Career'}</p>
+      <h2 class="reveal delay-1 display text-3xl md:text-5xl font-bold text-[var(--color-fg)] mb-3">
         {title}
-      </span>
-    </h2>
+      </h2>
+      <p class="reveal delay-2 text-[13px] text-[var(--color-fg-muted)] max-w-lg leading-relaxed">
+        {sub}
+      </p>
+      <div class="reveal delay-2 hairline mt-6"></div>
+    </div>
 
-    <p class="fade-up text-slate-500 text-center max-w-xl mx-auto mb-8 md:mb-14 text-sm">
-      Building at the intersection of machine learning, data engineering, and real-world impact
-    </p>
-
-    <ExperienceTimeline client:visible jobs={jobs} />
+    <div class="reveal delay-3">
+      <ExperienceTimeline client:visible jobs={jobs} lang={lang} />
+    </div>
 
   </div>
 </section>

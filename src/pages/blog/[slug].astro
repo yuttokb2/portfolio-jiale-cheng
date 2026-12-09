@@ -1,5 +1,6 @@
 ---
 import BlogLayout from '../../layouts/BlogLayout.astro';
+import PostEngagement from '../../components/PostEngagement';
 import { createSupabaseAdmin, createSupabaseClient, db } from '../../lib/supabase';
 import { Marked } from 'marked';
 import { markedHighlight } from 'marked-highlight';
@@ -49,7 +50,9 @@ const formatDate = (iso: string) =>
   title={post.title}
   description={post.summary}
   publishedAt={post.created_at}
+  modifiedAt={post.updated_at}
   readingTime={post.reading_time}
+  slug={post.slug}
 >
   <article class="article-container">
 
@@ -87,6 +90,8 @@ const formatDate = (iso: string) =>
         <p>Senior Data Scientist &amp; ML Engineer. Working at the intersection of machine learning, data engineering, and production AI systems.</p>
       </div>
     </div>
+
+    {post.published && <PostEngagement client:visible slug={post.slug} />}
 
   </article>
 </BlogLayout>

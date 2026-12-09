@@ -1,0 +1,300 @@
+---
+interface Props {
+  lang: 'en' | 'es';
+  tagline: string;
+  bio_p1: string;
+  bio_p2: string;
+  btn_primary: string;
+  btn_secondary: string;
+  ctaHref: string;
+  emailHref: string;
+  servicesHref: string;
+  /** Real career record — these are roles held, NOT freelance clients. */
+  jobs?: { title: string; company: string; current?: boolean }[];
+}
+
+const { lang, bio_p1, bio_p2, btn_primary, btn_secondary, ctaHref, emailHref, servicesHref, jobs = [] } = Astro.props;
+
+const t = {
+  en: {
+    status: 'AVAILABLE',
+    slot: 'Taking new projects',
+    since: '5 yrs shipping AI in production',
+    whoami: 'whoami',
+    roles: ['AI agents', 'LLM applications', 'RAG systems', 'process automation', 'ML pipelines'],
+    identity: 'AI consultant · Madrid',
+    stack: 'agents · RAG · automation',
+    book: btn_primary,
+    mail: btn_secondary,
+    packages: 'packages',
+    hint: 'press',
+    hintTail: 'for commands',
+    readouts: 'live readouts',
+    metrics: [
+      { label: 'faster processing', num: 40, suffix: '%', prefix: '+', series: [3, 4, 6, 5, 8, 12, 11, 15, 18, 17, 22, 26, 25, 31, 40] },
+      { label: 'countries shipped', num: 4, suffix: '', prefix: '', series: [1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4] },
+      { label: 'daily transactions', num: 1, suffix: 'B+', prefix: '', series: [2, 5, 4, 9, 8, 14, 13, 19, 24, 22, 29, 33, 31, 38, 44] },
+      { label: 'sprint cadence', num: 2, suffix: ' wk', prefix: '', series: [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2] },
+    ],
+  },
+  es: {
+    status: 'DISPONIBLE',
+    slot: 'Aceptando proyectos nuevos',
+    since: '5 años llevando IA a producción',
+    whoami: 'whoami',
+    roles: ['agentes IA', 'aplicaciones LLM', 'sistemas RAG', 'automatización', 'pipelines ML'],
+    identity: 'consultor IA · Madrid',
+    stack: 'agentes · RAG · automatización',
+    book: btn_primary,
+    mail: btn_secondary,
+    packages: 'paquetes',
+    hint: 'pulsa',
+    hintTail: 'para comandos',
+    readouts: 'lecturas en vivo',
+    metrics: [
+      { label: 'más rápido', num: 40, suffix: '%', prefix: '+', series: [3, 4, 6, 5, 8, 12, 11, 15, 18, 17, 22, 26, 25, 31, 40] },
+      { label: 'países desplegados', num: 4, suffix: '', prefix: '', series: [1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4] },
+      { label: 'transacciones/día', num: 1, suffix: 'B+', prefix: '', series: [2, 5, 4, 9, 8, 14, 13, 19, 24, 22, 29, 33, 31, 38, 44] },
+      { label: 'cadencia sprint', num: 2, suffix: ' sem', prefix: '', series: [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2] },
+    ],
+  },
+};
+const c = t[lang];
+
+/** Build an SVG polyline for a series, normalised into a 100x28 box. */
+function spark(series: number[]) {
+  const max = Math.max(...series, 1);
+  const min = Math.min(...series);
+  const span = max - min || 1;
+  const stepX = 100 / (series.length - 1);
+  return series
+    .map((v, i) => `${(i * stepX).toFixed(1)},${(26 - ((v - min) / span) * 24).toFixed(1)}`)
+    .join(' ');
+}
+
+// Roles held, in the companies' own words. Deliberately NOT framed as clients:
+// these were employed positions, and calling them clients would misrepresent
+// the freelance track record to someone deciding whether to hire.
+const track = jobs.slice(0, 6).map((j) => ({
+  company: j.company,
+  role: j.title,
+  current: Boolean(j.current),
+}));
+---
+
+<section class="relative pt-24 md:pt-32 pb-14 md:pb-20 overflow-hidden">
+  <div class="relative max-w-6xl mx-auto px-5 sm:px-6">
+
+    <!-- ── system status bar ───────────────────────────────── -->
+    <div class="reveal flex flex-wrap items-center gap-x-3 gap-y-2 mb-10 text-[11px] uppercase tracking-[0.18em]">
+      <span class="inline-flex items-center gap-2 px-2.5 py-1 border border-[var(--rule-hot)] text-[var(--color-accent)]">
+        <span class="relative flex h-1.5 w-1.5 text-[var(--color-accent)]">
+          <span class="pulse-ring absolute inset-0"></span>
+          <span class="relative h-1.5 w-1.5 bg-[var(--color-accent)]"></span>
+        </span>
+        {c.status}
+      </span>
+      <span class="text-[var(--color-fg-muted)]">{c.slot}</span>
+      <span class="hidden sm:inline text-[var(--color-fg-dim)]">/</span>
+      <span class="hidden sm:inline text-[var(--color-fg-dim)]">{c.since}</span>
+      <button
+        data-cmdk
+        class="ml-auto hidden md:inline-flex items-center gap-2 px-2.5 py-1 border border-[var(--rule)] text-[var(--color-fg-muted)] hover:text-[var(--color-accent)] hover:border-[var(--rule-hot)] transition-colors"
+      >
+        {c.hint} <kbd class="font-[var(--font-mono)] text-[var(--color-fg)]">⌘K</kbd> {c.hintTail}
+      </button>
+    </div>
+
+    <div class="grid lg:grid-cols-[1.15fr_1fr] gap-10 lg:gap-14 items-start">
+
+      <!-- ── left: the claim ──────────────────────────────── -->
+      <div>
+        <h1 class="reveal delay-1 display text-[clamp(2.1rem,5.6vw,4.1rem)] font-extrabold leading-[1.02] mb-6">
+          <span class="block text-[var(--color-fg)]">{lang === 'es' ? 'Construyo IA' : 'I build AI'}</span>
+          <span class="block text-gradient-accent">{lang === 'es' ? 'que se paga' : 'that pays for'}</span>
+          <span class="block text-[var(--color-fg)]">{lang === 'es' ? 'sola.' : 'itself.'}</span>
+        </h1>
+
+        <!-- live typed role line -->
+        <p class="reveal delay-2 flex items-center gap-2 text-sm md:text-[15px] text-[var(--color-fg-muted)] mb-8 min-h-[1.6rem]">
+          <span class="text-[var(--color-accent)] select-none">$</span>
+          <span>{c.whoami}<span class="text-[var(--color-fg-dim)]"> —</span></span>
+          <span id="role-slot" class="text-[var(--color-fg)]" data-roles={JSON.stringify(c.roles)}></span>
+          <span id="role-caret" class="text-[var(--color-accent)]">█</span>
+        </p>
+
+        <!-- bio -->
+        <div class="reveal delay-2 frame p-5 md:p-6 mb-8">
+          <span class="frame-label">bio</span>
+          <p class="text-[var(--color-fg)] text-[14.5px] leading-relaxed" set:html={bio_p1}></p>
+          <div class="hairline my-4"></div>
+          <p class="text-[var(--color-fg-muted)] text-[13px] leading-relaxed" set:html={bio_p2}></p>
+        </div>
+
+        <!-- CTAs as shell commands -->
+        <div class="reveal delay-3 flex flex-col sm:flex-row flex-wrap gap-3">
+          <a
+            href={ctaHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="group inline-flex items-center justify-center gap-2 px-5 py-3 bg-[var(--color-accent)] text-black font-semibold text-sm hover:bg-white transition-colors"
+          >
+            <span class="opacity-60 group-hover:opacity-100">$</span>
+            {c.book}
+            <span class="transition-transform group-hover:translate-x-0.5">→</span>
+          </a>
+          <a
+            href={emailHref}
+            class="inline-flex items-center justify-center gap-2 px-5 py-3 border border-[var(--color-border-strong)] text-[var(--color-fg)] text-sm hover:border-[var(--rule-hot)] hover:text-[var(--color-accent)] transition-colors"
+          >
+            <span class="opacity-50">$</span> {c.mail}
+          </a>
+          <a
+            href={servicesHref}
+            class="inline-flex items-center justify-center gap-1.5 px-4 py-3 text-[var(--color-fg-muted)] text-sm hover:text-[var(--color-accent)] transition-colors"
+          >
+            {c.packages} <span>›</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- ── right: instrument panel ───────────────────────── -->
+      <div class="reveal delay-3">
+        <div class="frame">
+          <!-- title bar -->
+          <div class="flex items-center gap-2 px-3 py-2 border-b border-[var(--rule)]">
+            <span class="w-2 h-2 rounded-full bg-[#ff5c47]"></span>
+            <span class="w-2 h-2 rounded-full bg-[#ffa724]"></span>
+            <span class="w-2 h-2 rounded-full bg-[var(--color-accent)]"></span>
+            <span class="ml-2 text-[10px] uppercase tracking-[0.2em] text-[var(--color-fg-dim)]">{c.readouts}</span>
+          </div>
+
+          <!-- identity readout -->
+          <div class="px-4 py-3.5 border-b border-[var(--rule)] text-[13px] space-y-1">
+            <p class="text-[var(--color-fg-muted)]"><span class="text-[var(--color-accent)]">▸</span> {c.identity}</p>
+            <p class="text-[var(--color-fg-muted)]"><span class="text-[var(--color-accent)]">▸</span> {c.stack}</p>
+          </div>
+
+          <!-- metric gauges -->
+          <div class="divide-y divide-[var(--rule)]">
+            {c.metrics.map((m, i) => (
+              <div class="px-4 py-3.5 group hover:bg-white/[0.02] transition-colors">
+                <div class="flex items-baseline justify-between gap-3 mb-2">
+                  <span class="text-[10px] uppercase tracking-[0.18em] text-[var(--color-fg-dim)] group-hover:text-[var(--color-fg-muted)] transition-colors">
+                    {m.label}
+                  </span>
+                  <span
+                    class="display text-xl md:text-2xl font-bold text-[var(--color-fg)] tabular-nums"
+                    data-count={m.num}
+                    data-prefix={m.prefix}
+                    data-suffix={m.suffix}
+                  >{m.prefix}{m.num}{m.suffix}</span>
+                </div>
+                <svg viewBox="0 0 100 28" preserveAspectRatio="none" class="w-full h-7 overflow-visible" aria-hidden="true">
+                  <polyline
+                    points={spark(m.series)}
+                    fill="none"
+                    stroke="var(--color-accent)"
+                    stroke-width="1.2"
+                    vector-effect="non-scaling-stroke"
+                    class="spark"
+                    style={`--i:${i}`}
+                    opacity="0.75"
+                  />
+                </svg>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <!-- career record, as a spec sheet: company + the role actually held -->
+        {track.length > 0 && (
+          <div class="mt-5 frame p-4">
+            <span class="frame-label">{lang === 'es' ? 'trayectoria' : 'track record'}</span>
+            <ul class="space-y-2 mt-1">
+              {track.map((r) => (
+                <li class="text-[12.5px]">
+                  <div class="flex items-baseline">
+                    <span class="text-[var(--color-fg)]">{r.company}</span>
+                    <span class="leader"></span>
+                    {r.current && (
+                      <span class="text-[var(--color-accent)] text-[9px] tracking-[0.16em]">
+                        {lang === 'es' ? 'ACTUAL' : 'CURRENT'}
+                      </span>
+                    )}
+                  </div>
+                  <div class="text-[11px] text-[var(--color-fg-dim)]">{r.role}</div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* sparkline draws itself in, staggered per gauge */
+  .spark {
+    stroke-dasharray: 220;
+    stroke-dashoffset: 220;
+    animation: draw 1.5s cubic-bezier(0.2, 0.9, 0.2, 1) forwards;
+    animation-delay: calc(0.35s + var(--i) * 0.12s);
+  }
+  @keyframes draw {
+    to { stroke-dashoffset: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .spark { animation: none; stroke-dashoffset: 0; }
+  }
+</style>
+
+<script>
+  // ── typed role cycler ────────────────────────────────────
+  const slot = document.getElementById('role-slot');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (slot) {
+    const roles: string[] = JSON.parse(slot.dataset.roles || '[]');
+    if (reduced || roles.length === 0) {
+      slot.textContent = roles[0] ?? '';
+    } else {
+      let r = 0, i = 0, deleting = false;
+      const tick = () => {
+        const word = roles[r];
+        i += deleting ? -1 : 1;
+        slot.textContent = word.slice(0, i);
+        let wait = deleting ? 34 : 62;
+        if (!deleting && i === word.length) { wait = 1500; deleting = true; }
+        else if (deleting && i === 0) { deleting = false; r = (r + 1) % roles.length; wait = 260; }
+        setTimeout(tick, wait);
+      };
+      tick();
+    }
+  }
+
+  // ── count-up on the metric gauges ────────────────────────
+  const counters = document.querySelectorAll<HTMLElement>('[data-count]');
+  if (!reduced && counters.length) {
+    const io = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const el = entry.target as HTMLElement;
+        io.unobserve(el);
+        const target = Number(el.dataset.count || 0);
+        const pre = el.dataset.prefix || '';
+        const suf = el.dataset.suffix || '';
+        const start = performance.now();
+        const dur = 900;
+        const step = (now: number) => {
+          const p = Math.min((now - start) / dur, 1);
+          const eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = `${pre}${Math.round(target * eased)}${suf}`;
+          if (p < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      }
+    }, { threshold: 0.5 });
+    counters.forEach((el) => io.observe(el));
+  }
+</script>

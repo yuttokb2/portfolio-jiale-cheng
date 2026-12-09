@@ -1,0 +1,195 @@
+---
+/**
+ * Progressive enhancement for the post editor.
+ * Drop it inside any admin page that has a <textarea name="content">:
+ *  - live Markdown preview beside the editor
+ *  - autosave to localStorage so a long draft survives a stray back button
+ * Pure enhancement — the plain form still works with JS off.
+ */
+---
+
+<div id="editor-status" class="editor-status" hidden></div>
+
+<style>
+  .editor-status {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    z-index: 60;
+    padding: 6px 12px;
+    font-size: 0.72rem;
+    font-family: var(--font-mono, monospace);
+    border-radius: 8px;
+    background: rgba(28, 30, 37, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #a3a2ac;
+  }
+  .editor-split {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 1100px) {
+    .editor-split.is-split { grid-template-columns: 1fr 1fr; }
+  }
+  .editor-preview {
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    padding: 16px 18px;
+    background: rgba(21, 22, 27, 0.6);
+    overflow-y: auto;
+    max-height: 560px;
+    font-size: 0.85rem;
+    line-height: 1.7;
+    color: #cfcdd6;
+  }
+  .editor-preview :is(h1, h2, h3) { color: #e9e7e3; margin: 1.1em 0 0.45em; line-height: 1.25; }
+  .editor-preview h1 { font-size: 1.5rem; }
+  .editor-preview h2 { font-size: 1.2rem; }
+  .editor-preview h3 { font-size: 1rem; }
+  .editor-preview p { margin: 0 0 0.9em; }
+  .editor-preview a { color: #a9c8ea; }
+  .editor-preview code {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.82em;
+    background: rgba(255, 255, 255, 0.06);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  .editor-preview pre {
+    background: rgba(0, 0, 0, 0.35);
+    padding: 12px 14px;
+    border-radius: 8px;
+    overflow-x: auto;
+    margin: 0 0 1em;
+  }
+  .editor-preview pre code { background: none; padding: 0; }
+  .editor-preview blockquote {
+    border-left: 2px solid #a9c8ea;
+    padding-left: 12px;
+    margin: 0 0 1em;
+    color: #a3a2ac;
+  }
+  .editor-preview :is(ul, ol) { margin: 0 0 1em; padding-left: 1.3em; }
+  .editor-preview img { max-width: 100%; border-radius: 8px; }
+  .editor-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    font-size: 0.72rem;
+    color: #6e6d78;
+    font-family: var(--font-mono, monospace);
+  }
+  .editor-toolbar button {
+    background: none;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #a3a2ac;
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-size: 0.7rem;
+    cursor: pointer;
+  }
+  .editor-toolbar button:hover { color: #e9e7e3; border-color: rgba(255, 255, 255, 0.25); }
+</style>
+
+<script>
+  import { marked } from 'marked';
+
+  const content = document.querySelector<HTMLTextAreaElement>('textarea[name="content"]');
+  const form = content?.closest('form');
+  if (content && form) {
+    const status = document.getElementById('editor-status')!;
+    const key = `post-draft:${location.pathname}`;
+
+    // ── split layout: editor on the left, rendered preview on the right ──
+    const holder = content.parentElement!;
+    const split = document.createElement('div');
+    split.className = 'editor-split is-split';
+    holder.insertBefore(split, content);
+
+    const left = document.createElement('div');
+    const preview = document.createElement('div');
+    preview.className = 'editor-preview';
+    split.append(left, preview);
+    left.appendChild(content);
+
+    const toolbar = document.createElement('div');
+    toolbar.className = 'editor-toolbar';
+    toolbar.innerHTML = '<span id="wc">0 words · 0 min</span>';
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.textContent = 'Hide preview';
+    toolbar.appendChild(toggle);
+    left.insertBefore(toolbar, content);
+
+    toggle.addEventListener('click', () => {
+      const on = split.classList.toggle('is-split');
+      preview.hidden = !on;
+      toggle.textContent = on ? 'Hide preview' : 'Show preview';
+    });
+
+    const wc = toolbar.querySelector('#wc')!;
+    const render = () => {
+      const text = content.value;
+      preview.innerHTML = marked.parse(text) as string;
+      const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+      wc.textContent = `${words} words · ${Math.max(1, Math.ceil(words / 200))} min`;
+    };
+
+    // ── autosave: a long post should never die to a stray back button ──
+    let timer: number | undefined;
+    const fields = () => ({
+      title: (form.querySelector('[name="title"]') as HTMLInputElement)?.value ?? '',
+      summary: (form.querySelector('[name="summary"]') as HTMLTextAreaElement)?.value ?? '',
+      content: content.value,
+      at: new Date().toISOString(),
+    });
+
+    const save = () => {
+      try {
+        localStorage.setItem(key, JSON.stringify(fields()));
+        status.hidden = false;
+        status.textContent = `draft saved · ${new Date().toLocaleTimeString()}`;
+      } catch {}
+    };
+
+    const onInput = () => {
+      render();
+      window.clearTimeout(timer);
+      timer = window.setTimeout(save, 800);
+    };
+
+    form.addEventListener('input', onInput);
+    render();
+
+    // offer to restore anything newer than what the server rendered
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw) {
+        const saved = JSON.parse(raw);
+        if (saved.content && saved.content !== content.value) {
+          status.hidden = false;
+          status.innerHTML = `unsaved draft from ${new Date(saved.at).toLocaleString()} — `;
+          const restore = document.createElement('button');
+          restore.type = 'button';
+          restore.textContent = 'restore';
+          restore.style.cssText = 'background:none;border:none;color:#a9c8ea;cursor:pointer;text-decoration:underline;font:inherit';
+          restore.onclick = () => {
+            (form.querySelector('[name="title"]') as HTMLInputElement).value = saved.title ?? '';
+            (form.querySelector('[name="summary"]') as HTMLTextAreaElement).value = saved.summary ?? '';
+            content.value = saved.content;
+            render();
+            status.textContent = 'draft restored';
+          };
+          status.appendChild(restore);
+        }
+      }
+    } catch {}
+
+    // a successful submit means the server has it — local copy is now noise
+    form.addEventListener('submit', () => {
+      try { localStorage.removeItem(key); } catch {}
+    });
+  }
+</script>
