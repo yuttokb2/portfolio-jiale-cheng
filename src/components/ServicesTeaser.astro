@@ -1,109 +1,24 @@
 ---
+import { getTexts } from '../lib/texts';
 interface Props {
   lang: 'en' | 'es';
   ctaHref: string;
 }
 const { lang, ctaHref } = Astro.props;
 
-const t = {
-  en: {
-    eyebrow: 'Services',
-    title: 'Three ways to work together',
-    sub: 'From a 90-minute strategy session to leading your AI bet for months. Pick your level of commitment.',
-    packages: [
-      {
-        tier: '01',
-        name: 'AI Strategy Session',
-        tagline: 'Diagnosis + roadmap in 90 minutes',
-        features: [
-          'Quick audit of automation-ready processes',
-          '2–3 quick wins shippable in <1 month',
-          'Stack recommendations + cost estimates',
-          'PDF summary doc with next steps',
-        ],
-        cta: 'Book a session',
-        accent: '#a9c8ea',
-      },
-      {
-        tier: '02',
-        name: 'Custom Implementation',
-        tagline: 'AI agents, chatbots, end-to-end automation',
-        features: [
-          'Discovery + technical architecture',
-          'Two-week sprints with Friday demos',
-          'Integrations with your stack',
-          'Deployment, docs, 30 days support',
-        ],
-        cta: 'Tell me about your project',
-        accent: '#818cf8',
-        featured: true,
-      },
-      {
-        tier: '03',
-        name: 'Support & Evolution',
-        tagline: 'Your fractional AI team, no senior hire',
-        features: [
-          'Live systems monitored and kept current',
-          'Continuous evolution driven by real usage',
-          'Direct channel, answered within one working day',
-          'No lock-in, no fine print',
-        ],
-        cta: 'Let’s talk retainer',
-        accent: '#6ee7b7',
-      },
-    ],
-    seeAll: 'Compare all packages',
-  },
-  es: {
-    eyebrow: 'Servicios',
-    title: 'Tres maneras de trabajar conmigo',
-    sub: 'Desde una sesión estratégica de 90 minutos hasta liderar tu apuesta IA durante meses. Tú eliges.',
-    packages: [
-      {
-        tier: '01',
-        name: 'Sesión Estratégica IA',
-        tagline: 'Diagnóstico + roadmap en 90 minutos',
-        features: [
-          'Auditoría exprés de procesos automatizables',
-          '2–3 quick wins implementables en <1 mes',
-          'Stack recomendado + estimación de costes',
-          'PDF resumen con próximos pasos',
-        ],
-        cta: 'Reservar sesión',
-        accent: '#a9c8ea',
-      },
-      {
-        tier: '02',
-        name: 'Implementación a Medida',
-        tagline: 'Agentes IA, chatbots, automatización end-to-end',
-        features: [
-          'Discovery + arquitectura técnica',
-          'Sprints quincenales con demo cada viernes',
-          'Integraciones con tu stack',
-          'Despliegue, docs, 30 días de soporte',
-        ],
-        cta: 'Cuéntame tu proyecto',
-        accent: '#818cf8',
-        featured: true,
-      },
-      {
-        tier: '03',
-        name: 'Soporte & Evolución',
-        tagline: 'Tu equipo IA fraccional, sin contratar senior',
-        features: [
-          'Sistemas en marcha, monitorizados y actualizados',
-          'Evolución continua según el uso real',
-          'Canal directo con respuesta en 24h laborables',
-          'Sin permanencia, sin letra pequeña',
-        ],
-        cta: 'Hablemos del retainer',
-        accent: '#6ee7b7',
-      },
-    ],
-    seeAll: 'Comparar todos los paquetes',
-  },
-};
-const c = t[lang];
+const t = await getTexts(Astro.locals, lang);
+const c = t.ui.servicesTeaser;
+// Visual-only data per card, matched by index to t.services.packages.
+const looks = [{ accent: '#a9c8ea' }, { accent: '#818cf8', featured: true }, { accent: '#6ee7b7' }];
+const packages = t.services.packages.slice(0, looks.length).map((p, i) => ({
+  tier: p.tier,
+  name: p.name,
+  tagline: p.tagline,
+  features: p.features.slice(0, 4),
+  // services page labels carry a trailing arrow; the card draws its own icon.
+  cta: p.cta_label.replace(/\s*→\s*$/, ''),
+  ...looks[i],
+}));
 const allHref = lang === 'es' ? '/es/servicios' : '/en/services';
 ---
 
@@ -122,8 +37,8 @@ const allHref = lang === 'es' ? '/es/servicios' : '/en/services';
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5">
-      {c.packages.map((pkg, i) => {
-        const featured = (pkg as any).featured;
+      {packages.map((pkg, i) => {
+        const featured = pkg.featured;
         return (
           <div
             class={`reveal relative ${featured ? 'md:-translate-y-3 md:scale-[1.02]' : ''}`}
@@ -131,7 +46,7 @@ const allHref = lang === 'es' ? '/es/servicios' : '/en/services';
           >
             {featured && (
               <div class="absolute -top-3 left-1/2 -translate-x-1/2 z-10 px-3 py-1 rounded-full text-[10px] font-mono uppercase tracking-widest bg-white text-black">
-                {lang === 'en' ? 'Most popular' : 'Más popular'}
+                {c.mostPopular}
               </div>
             )}
             <div
@@ -151,7 +66,7 @@ const allHref = lang === 'es' ? '/es/servicios' : '/en/services';
                   {pkg.tier}
                 </span>
                 <span class="text-[10px] font-mono uppercase tracking-widest text-white/40">
-                  {featured ? (lang === 'en' ? 'Flagship' : 'Estelar') : (lang === 'en' ? 'Starter' : 'Inicial')}
+                  {featured ? c.flagship : c.starter}
                 </span>
               </div>
 

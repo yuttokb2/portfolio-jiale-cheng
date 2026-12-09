@@ -1,183 +1,142 @@
 ---
+import { getTexts } from '../lib/texts';
+
 interface Props {
   lang: 'en' | 'es';
-  tagline: string;
   bio_p1: string;
   bio_p2: string;
   btn_primary: string;
-  btn_secondary: string;
   ctaHref: string;
-  emailHref: string;
-  servicesHref: string;
   /** Real career record — these are roles held, NOT freelance clients. */
   jobs?: { title: string; company: string; current?: boolean }[];
 }
 
-const { lang, bio_p1, bio_p2, btn_primary, btn_secondary, ctaHref, emailHref, servicesHref, jobs = [] } = Astro.props;
+const { lang, bio_p1, bio_p2, btn_primary, ctaHref, jobs = [] } = Astro.props;
 
-const t = {
-  en: {
-    status: 'AVAILABLE',
-    slot: 'Taking new projects',
-    since: '5 yrs shipping AI in production',
-    whoami: 'whoami',
-    roles: ['AI agents', 'LLM applications', 'RAG systems', 'process automation', 'ML pipelines'],
-    book: btn_primary,
-    mail: btn_secondary,
-    packages: 'packages',
-    hint: 'press',
-    hintTail: 'for commands',
-  },
-  es: {
-    status: 'DISPONIBLE',
-    slot: 'Aceptando proyectos nuevos',
-    since: '5 años llevando IA a producción',
-    whoami: 'whoami',
-    roles: ['agentes IA', 'aplicaciones LLM', 'sistemas RAG', 'automatización', 'pipelines ML'],
-    book: btn_primary,
-    mail: btn_secondary,
-    packages: 'paquetes',
-    hint: 'pulsa',
-    hintTail: 'para comandos',
-  },
-};
-const c = t[lang];
+const c = (await getTexts(Astro.locals, lang)).ui.hero;
+const llmsHref = lang === 'es' ? '/llms.txt?lang=es' : '/llms.txt';
 
-// Roles held, in the companies' own words. Deliberately NOT framed as clients:
-// these were employed positions, and calling them clients would misrepresent
-// the freelance track record to someone deciding whether to hire.
-const track = jobs.slice(0, 6).map((j) => ({
-  company: j.company,
-  role: j.title,
-  current: Boolean(j.current),
-}));
+// Roles held, in the companies' own words. Deliberately NOT framed as clients.
+const track = jobs.slice(0, 6);
 ---
 
-<section class="relative pt-24 md:pt-32 pb-14 md:pb-20 overflow-hidden">
+<section class="relative pt-24 md:pt-36 pb-14 md:pb-24 overflow-hidden">
   <div class="relative max-w-6xl mx-auto px-5 sm:px-6">
 
-    <!-- ── system status bar ───────────────────────────────── -->
-    <div class="reveal flex flex-wrap items-center gap-x-3 gap-y-2 mb-10 text-[11px] uppercase tracking-[0.18em]">
-      <span class="inline-flex items-center gap-2 px-2.5 py-1 border border-[var(--rule-hot)] text-[var(--color-accent)]">
-        <span class="relative flex h-1.5 w-1.5 text-[var(--color-accent)]">
-          <span class="relative h-1.5 w-1.5 bg-[var(--color-accent)]"></span>
-        </span>
-        {c.status}
-      </span>
-      <span class="text-[var(--color-fg-muted)]">{c.slot}</span>
-      <span class="hidden sm:inline text-[var(--color-fg-dim)]">/</span>
-      <span class="hidden sm:inline text-[var(--color-fg-dim)]">{c.since}</span>
-      <button
-        data-cmdk
-        class="ml-auto hidden md:inline-flex items-center gap-2 px-2.5 py-1 border border-[var(--rule)] text-[var(--color-fg-muted)] hover:text-[var(--color-accent)] hover:border-[var(--rule-hot)] transition-colors"
-      >
-        {c.hint} <kbd class="font-[var(--font-mono)] text-[var(--color-fg)]">⌘K</kbd> {c.hintTail}
-      </button>
+    <h1 class="reveal display font-extrabold leading-[0.95] tracking-[-0.04em] text-[clamp(2.3rem,9.4vw,7.25rem)] mb-10 md:mb-14">
+      <span class="block text-[var(--color-fg)]">{c.headline[0]}</span>
+      <span class="block text-gradient-accent">{c.headline[1]}</span>
+      <span class="block text-[var(--color-fg)]">{c.headline[2]}</span>
+    </h1>
+
+    <div class="reveal delay-1 flex flex-col md:flex-row md:items-end md:justify-between gap-8">
+      <p class="max-w-[46ch] text-[var(--color-fg-muted)] text-base md:text-lg leading-relaxed">{c.sub}</p>
+
+      <div class="flex flex-col sm:flex-row sm:items-center gap-4 shrink-0">
+        <a
+          href={ctaHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="group inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[var(--color-accent)] text-black font-semibold text-sm hover:bg-white transition-colors duration-200"
+        >
+          {btn_primary.replace(/\s*→\s*$/, '')}
+          <span class="transition-transform duration-200 ease-out group-hover:translate-x-0.5">→</span>
+        </a>
+        <a
+          href={llmsHref}
+          data-machine
+          class="group inline-flex items-center gap-2 text-sm text-[var(--color-fg-muted)] hover:text-[var(--color-accent)] transition-colors duration-200"
+        >
+          <span aria-hidden="true" class="font-[var(--font-mono)] text-[var(--color-accent)]">{'</>'}</span>
+          <span class="underline decoration-[var(--rule-hot)] underline-offset-4">{c.machine}</span>
+        </a>
+      </div>
     </div>
 
-    <div class="grid lg:grid-cols-[1.15fr_1fr] gap-10 lg:gap-14 items-start">
+    <div class="hairline mt-16 md:mt-24 mb-10"></div>
 
-      <!-- ── left: the claim ──────────────────────────────── -->
-      <div>
-        <h1 class="reveal delay-1 display text-[clamp(2.1rem,5.6vw,4.1rem)] font-extrabold leading-[1.02] mb-6">
-          <span class="block text-[var(--color-fg)]">{lang === 'es' ? 'Construyo IA' : 'I build AI'}</span>
-          <span class="block text-gradient-accent">{lang === 'es' ? 'que se paga' : 'that pays for'}</span>
-          <span class="block text-[var(--color-fg)]">{lang === 'es' ? 'sola.' : 'itself.'}</span>
-        </h1>
-
-        <!-- live typed role line -->
-        <p class="reveal delay-2 flex items-center gap-2 text-sm md:text-[15px] text-[var(--color-fg-muted)] mb-8 min-h-[1.6rem]">
-          <span class="text-[var(--color-accent)] select-none">$</span>
-          <span>{c.whoami}<span class="text-[var(--color-fg-dim)]"> —</span></span>
-          <span id="role-slot" class="text-[var(--color-fg)]" data-roles={JSON.stringify(c.roles)}></span>
-          <span id="role-caret" class="text-[var(--color-accent)]">█</span>
-        </p>
-
-        <!-- bio -->
-        <div class="reveal delay-2 frame p-5 md:p-6 mb-8">
-          <span class="frame-label">bio</span>
-          <p class="text-[var(--color-fg)] text-[14.5px] leading-relaxed" set:html={bio_p1}></p>
-          <div class="hairline my-4"></div>
-          <p class="text-[var(--color-fg-muted)] text-[13px] leading-relaxed" set:html={bio_p2}></p>
-        </div>
-
-        <!-- CTAs as shell commands -->
-        <div class="reveal delay-3 flex flex-col sm:flex-row flex-wrap gap-3">
-          <a
-            href={ctaHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="group inline-flex items-center justify-center gap-2 px-5 py-3 bg-[var(--color-accent)] text-black font-semibold text-sm hover:bg-white transition-colors"
-          >
-            <span class="opacity-60 group-hover:opacity-100">$</span>
-            {c.book}
-            <span class="transition-transform group-hover:translate-x-0.5">→</span>
-          </a>
-          <a
-            href={emailHref}
-            class="inline-flex items-center justify-center gap-2 px-5 py-3 border border-[var(--color-border-strong)] text-[var(--color-fg)] text-sm hover:border-[var(--rule-hot)] hover:text-[var(--color-accent)] transition-colors"
-          >
-            <span class="opacity-50">$</span> {c.mail}
-          </a>
-          <a
-            href={servicesHref}
-            class="inline-flex items-center justify-center gap-1.5 px-4 py-3 text-[var(--color-fg-muted)] text-sm hover:text-[var(--color-accent)] transition-colors"
-          >
-            {c.packages} <span>›</span>
-          </a>
-        </div>
+    <div class="grid lg:grid-cols-[1.4fr_1fr] gap-10 lg:gap-16">
+      <div class="reveal">
+        <p class="text-[var(--color-fg)] text-[15px] leading-relaxed mb-4" set:html={bio_p1}></p>
+        <p class="text-[var(--color-fg-muted)] text-[15px] leading-relaxed" set:html={bio_p2}></p>
       </div>
-      <!-- ── right: career record ── -->
-      <div class="reveal delay-3">
 
-        <!-- career record, as a spec sheet: company + the role actually held -->
-        {track.length > 0 && (
-          <div class="frame p-4">
-            <span class="frame-label">{lang === 'es' ? 'trayectoria' : 'track record'}</span>
-            <ul class="space-y-2 mt-1">
-              {track.map((r) => (
-                <li class="text-[12.5px]">
-                  <div class="flex items-baseline">
-                    <span class="text-[var(--color-fg)]">{r.company}</span>
-                    <span class="leader"></span>
-                    {r.current && (
-                      <span class="text-[var(--color-accent)] text-[9px] tracking-[0.16em]">
-                        {lang === 'es' ? 'ACTUAL' : 'CURRENT'}
-                      </span>
-                    )}
-                  </div>
-                  <div class="text-[11px] text-[var(--color-fg-dim)]">{r.role}</div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </div>
+      {track.length > 0 && (
+        <div class="reveal delay-1">
+          <h2 class="sr-only">{c.trackRecord}</h2>
+          <ul class="space-y-3">
+            {track.map((r) => (
+              <li class="text-sm">
+                <div class="flex items-baseline">
+                  <span class="text-[var(--color-fg)]">{r.company}</span>
+                  <span class="leader"></span>
+                  {r.current && <span class="text-[var(--color-accent)] text-[13px]">{c.current}</span>}
+                </div>
+                <div class="text-[13px] text-[var(--color-fg-dim)]">{r.title}</div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   </div>
+
+  <!-- "machine view": the same /llms.txt crawlers get, streamed like a model reply -->
+  <dialog
+    id="machine-view"
+    aria-labelledby="machine-title"
+    class="m-auto w-[min(860px,94vw)] max-h-[86vh] p-0 bg-[var(--color-bg-elev)] text-[var(--color-fg)] border border-[var(--rule-hot)] rounded-xl backdrop:bg-black/75 backdrop:backdrop-blur-sm"
+  >
+    <div class="flex items-center gap-3 px-5 py-3 border-b border-[var(--rule)]">
+      <h2 id="machine-title" class="text-sm font-semibold">{c.machineTitle}</h2>
+      <a href={llmsHref} class="text-[13px] text-[var(--color-fg-dim)] hover:text-[var(--color-accent)]">{llmsHref}</a>
+      <button data-copy data-done={c.copied} class="ml-auto text-[13px] px-3 py-1 border border-[var(--rule)] hover:border-[var(--rule-hot)] hover:text-[var(--color-accent)] transition-colors duration-200">{c.copy}</button>
+      <button data-close class="text-[13px] px-3 py-1 border border-[var(--rule)] hover:border-[var(--rule-hot)] hover:text-[var(--color-accent)] transition-colors duration-200">{c.close}</button>
+    </div>
+    <p class="px-5 pt-3 text-[13px] text-[var(--color-fg-muted)]">{c.machineNote}</p>
+    <pre class="px-5 pt-3 pb-6 overflow-auto max-h-[68vh] whitespace-pre-wrap text-[13px] leading-relaxed font-[var(--font-mono)] text-[var(--color-fg-muted)]"><code data-out></code><span data-caret class="text-[var(--color-accent)]">█</span></pre>
+  </dialog>
 </section>
 
 <script>
-  // ── typed role cycler ────────────────────────────────────
-  const slot = document.getElementById('role-slot');
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (slot) {
-    const roles: string[] = JSON.parse(slot.dataset.roles || '[]');
-    if (reduced || roles.length === 0) {
-      slot.textContent = roles[0] ?? '';
-    } else {
-      let r = 0, i = 0, deleting = false;
+  const dlg = document.getElementById('machine-view') as HTMLDialogElement | null;
+  const trigger = document.querySelector<HTMLAnchorElement>('[data-machine]');
+  if (dlg && trigger) {
+    const out = dlg.querySelector<HTMLElement>('[data-out]')!;
+    const caret = dlg.querySelector<HTMLElement>('[data-caret]')!;
+    const copyBtn = dlg.querySelector<HTMLButtonElement>('[data-copy]')!;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let text = '';
+    let raf = 0;
+
+    trigger.addEventListener('click', async (e) => {
+      e.preventDefault();
+      dlg.showModal();
+      if (!text) text = await fetch(trigger.href).then((r) => (r.ok ? r.text() : '')).catch(() => '');
+      if (!text) { window.location.href = trigger.href; return; }
+      cancelAnimationFrame(raf);
+      if (reduced) { out.textContent = text; caret.hidden = true; return; }
+      // ponytail: fake "token stream" = fixed-size chunks per frame, ~2s for the whole file
+      const step = Math.max(24, Math.ceil(text.length / 120));
+      let i = 0;
+      caret.hidden = false;
       const tick = () => {
-        const word = roles[r];
-        i += deleting ? -1 : 1;
-        slot.textContent = word.slice(0, i);
-        let wait = deleting ? 34 : 62;
-        if (!deleting && i === word.length) { wait = 1500; deleting = true; }
-        else if (deleting && i === 0) { deleting = false; r = (r + 1) % roles.length; wait = 260; }
-        setTimeout(tick, wait);
+        i = Math.min(text.length, i + step);
+        out.textContent = text.slice(0, i);
+        if (i < text.length) raf = requestAnimationFrame(tick);
+        else caret.hidden = true;
       };
       tick();
-    }
-  }
+    });
 
+    dlg.querySelector('[data-close]')!.addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener('close', () => cancelAnimationFrame(raf));
+    copyBtn.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(text);
+      const label = copyBtn.textContent;
+      copyBtn.textContent = copyBtn.dataset.done!;
+      setTimeout(() => (copyBtn.textContent = label), 1500);
+    });
+  }
 </script>

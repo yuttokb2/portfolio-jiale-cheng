@@ -1,8 +1,8 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import { es } from '../../i18n/es';
+import { getTexts } from '../../lib/texts';
 
-const { services } = es;
+const { services } = await getTexts(Astro.locals, 'es');
 const { hero, packages, process, faq, cta } = services;
 
 const accentMap: Record<string, { ring: string; text: string; glow: string; chip: string }> = {

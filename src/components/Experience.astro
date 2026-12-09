@@ -1,5 +1,6 @@
 ---
 import ExperienceTimeline from './ExperienceTimeline';
+import { getTexts } from '../lib/texts';
 
 interface Props {
   title: string;
@@ -16,27 +17,26 @@ interface Props {
 
 const { title, jobs, lang = 'es' } = Astro.props;
 
-const sub = lang === 'es'
-  ? 'Registro de trayectoria. Despliega cualquier entrada para ver qué construí y con qué.'
-  : 'Career log. Expand any entry to see what I built and with what.'
+const t = await getTexts(Astro.locals, lang);
+const c = t.ui.experience;
 ---
 
 <section id="about" class="relative py-20 md:py-28 px-4">
   <div class="max-w-4xl mx-auto">
 
     <div class="mb-8">
-      <p class="reveal eyebrow mb-3">{lang === 'es' ? 'Trayectoria' : 'Career'}</p>
+      <p class="reveal eyebrow mb-3">{c.eyebrow}</p>
       <h2 class="reveal delay-1 display text-3xl md:text-5xl font-bold text-[var(--color-fg)] mb-3">
         {title}
       </h2>
       <p class="reveal delay-2 text-[13px] text-[var(--color-fg-muted)] max-w-lg leading-relaxed">
-        {sub}
+        {c.sub}
       </p>
       <div class="reveal delay-2 hairline mt-6"></div>
     </div>
 
     <div class="reveal delay-3">
-      <ExperienceTimeline client:visible jobs={jobs} lang={lang} />
+      <ExperienceTimeline client:visible jobs={jobs} copy={t.ui.experienceTimeline} />
     </div>
 
   </div>

@@ -1,4 +1,5 @@
 ---
+import { getTexts } from '../lib/texts';
 interface FAQItem {
   q: string;
   a: string;
@@ -12,14 +13,10 @@ interface Props {
 }
 const { lang, items, title, subtitle, eyebrow } = Astro.props;
 
-const t = {
-  en: { defaultTitle: 'Frequently asked', defaultSub: 'Quick answers to the things I get asked the most.' },
-  es: { defaultTitle: 'Preguntas frecuentes', defaultSub: 'Respuestas rápidas a lo que más me preguntan.' },
-};
-const c = t[lang];
+const c = (await getTexts(Astro.locals, lang)).ui.faq;
 const finalTitle = title ?? c.defaultTitle;
 const finalSub = subtitle ?? c.defaultSub;
-const finalEyebrow = eyebrow ?? (lang === 'en' ? 'FAQ' : 'FAQ');
+const finalEyebrow = eyebrow ?? c.eyebrow;
 
 // Build FAQPage JSON-LD
 const jsonLd = {

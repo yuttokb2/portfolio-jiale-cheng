@@ -6,12 +6,9 @@ export const en = {
     lang: "Español", // Texto del botón para cambiar idioma
   },
   hero: {
-    tagline: "AI Agents · LLMs · Automation",
-    role: "GenAI & Automation Consultant",
     bio_p1: "<span class='text-accent font-bold'>I build AI agents and LLM integrations for companies that want to stop paying for human hours.</span> Chatbots, smart assistants, RAG systems, and custom automations that cut operational costs and free your team from repetitive work.",
     bio_p2: "Senior Data Scientist at <strong class='text-white'>CoverWallet (Aon)</strong>, former Lead on <strong class='text-white'>Banco Santander</strong> projects, instructor at <strong class='text-white'>Ironhack</strong>. I work <span class='text-accent'>async, by objectives, in two-week sprints</span>: you set the outcome, I deliver without endless meetings.",
-    btn_primary: "Book a 20-min call →",
-    btn_secondary: "Tell me about your project"
+    btn_primary: "Book a 20-min call →"
   },
   experience: {
     title: "Professional Experience",

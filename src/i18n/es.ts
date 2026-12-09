@@ -6,12 +6,9 @@ export const es = {
     lang: "English", // Texto del botón para cambiar idioma
   },
   hero: {
-    tagline: "Agentes IA · LLMs · Automatización",
-    role: "Consultor GenAI & Automatización",
     bio_p1: "<span class='text-accent font-bold'>Integro agentes de IA y LLMs en empresas que quieren dejar de pagar por horas humanas.</span> Diseño chatbots, asistentes inteligentes, sistemas RAG y automatizaciones a medida que reducen costes operativos y liberan a tu equipo de las tareas repetitivas.",
     bio_p2: "Senior Data Scientist en <strong class='text-white'>CoverWallet (Aon)</strong>, ex-Lead en proyectos para <strong class='text-white'>Banco Santander</strong> y formador en <strong class='text-white'>Ironhack</strong>. Trabajo <span class='text-accent'>asíncrono, por objetivos y en sprints quincenales</span>: tú marcas el resultado, yo lo entrego sin reuniones interminables.",
-    btn_primary: "Reserva llamada 20 min →",
-    btn_secondary: "Cuéntame tu proyecto"
+    btn_primary: "Reserva llamada 20 min →"
   },
   experience: {
     title: "Trayectoria Profesional",

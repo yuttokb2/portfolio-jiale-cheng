@@ -14,7 +14,7 @@ curl -s -o /dev/null --retry 15 --retry-connrefused --retry-delay 1 "$BASE/api/h
 
 fail=0
 # route expected-status
-routes="/ 302|/en 200|/es 200|/api/health 200|/admin 302"
+routes="/ 302|/en 200|/es 200|/api/health 200|/llms.txt 200|/admin 302"
 if [ -n "${SUPABASE_URL:-}" ]; then
   routes="$routes|/blog/ 200|/admin/login 200"
 else

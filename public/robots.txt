@@ -3,4 +3,6 @@ Allow: /
 Disallow: /admin
 Disallow: /api
 
+# Markdown profile for LLMs and AI agents: https://jialecheng.es/llms.txt
+
 Sitemap: https://jialecheng.es/sitemap-index.xml

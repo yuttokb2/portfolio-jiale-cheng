@@ -1,0 +1,149 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { createSupabaseAdmin, db } from '../../lib/supabase';
+import { defaultsFor, flatten, EXCLUDED_PREFIXES } from '../../lib/texts';
+
+const admin = createSupabaseAdmin();
+const LANGS = ['es', 'en'] as const;
+
+const defaults = { es: flatten(defaultsFor('es')), en: flatten(defaultsFor('en')) };
+const keys = Object.keys(defaults.es).filter((k) => !EXCLUDED_PREFIXES.some((p) => k.startsWith(p)));
+
+// `ui.hero.title` → group `ui.hero`; `services.packages.0.name` → group `services`
+const groupOf = (k: string) => k.split('.').slice(0, k.startsWith('ui.') ? 2 : 1).join('.');
+
+let saveError: string | null = null;
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const group = String(form.get('group') ?? '');
+  const upserts: { key: string; lang: string; value: string }[] = [];
+  const deletes: Record<(typeof LANGS)[number], string[]> = { es: [], en: [] };
+
+  for (const key of keys.filter((k) => groupOf(k) === group)) {
+    for (const lang of LANGS) {
+      const raw = form.get(`${lang}:${key}`);
+      if (raw === null) continue;
+      const value = String(raw).trim();
+      // Empty or identical to code default → no override (falls back to code).
+      if (!value || value === defaults[lang][key]) deletes[lang].push(key);
+      else upserts.push({ key, lang, value });
+      // Old profile page stored hero keys undotted (bio_p1…). Drop them on save:
+      // the dotted row (or the code default) is now the source of truth.
+      if (key.startsWith('hero.')) deletes[lang].push(key.slice(5));
+    }
+  }
+
+  // Upsert first; only delete (incl. legacy rows) once new values are safely stored.
+  const up = upserts.length ? await db(admin).from('profile').upsert(upserts, { onConflict: 'key,lang' }) : null;
+  const results = up?.error ? [up] : await Promise.all(
+    LANGS.filter((l) => deletes[l].length).map((l) => db(admin).from('profile').delete().eq('lang', l).in('key', deletes[l])),
+  );
+  const failed = results.find((r) => r?.error);
+  if (failed) saveError = failed.error!.message;
+  else return Astro.redirect(`/admin/texts?saved=${encodeURIComponent(group)}#${encodeURIComponent(group)}`, 303);
+}
+
+const { data: rows } = await db(admin).from('profile').select('key,lang,value');
+const overrides: Record<string, string> = {};
+for (const r of rows ?? []) {
+  if (!r.value) continue;
+  const key = r.key.includes('.') ? r.key : `hero.${r.key}`; // legacy profile keys
+  overrides[`${r.lang}:${key}`] = r.value;
+}
+
+const groups = new Map<string, string[]>();
+for (const k of keys) groups.set(groupOf(k), [...(groups.get(groupOf(k)) ?? []), k]);
+
+const saved = Astro.url.searchParams.get('saved');
+const rowsFor = (v: string) => Math.min(8, Math.max(1, Math.ceil(v.length / 70)));
+---
+
+<AdminLayout title="Texts" breadcrumb="texts">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Site texts</h1>
+      <p class="helper-text" style="margin-top: 4px;">
+        Edit any public text in ES/EN. Changes are live on the next page load. Empty a field to restore the default from code.
+      </p>
+    </div>
+    <input id="texts-filter" type="search" placeholder="Filter by key or text…" style="max-width: 280px;" />
+  </div>
+
+  {saveError && <div class="error-alert">{saveError}</div>}
+  {saved && (
+    <div class="saved-alert">Saved “{saved}”.</div>
+  )}
+
+  {[...groups].map(([group, gkeys]) => {
+    const edited = gkeys.filter((k) => LANGS.some((l) => overrides[`${l}:${k}`])).length;
+    return (
+      <details id={group} class="form-section texts-group" open={saved === group}>
+        <summary class="form-section-title">
+          {group} <span class="helper-text">· {gkeys.length} texts{edited > 0 && ` · ${edited} edited`}</span>
+        </summary>
+        <form method="POST">
+          <input type="hidden" name="group" value={group} />
+          {gkeys.map((key) => (
+            <div class="texts-row" data-search={`${key} ${defaults.es[key]} ${defaults.en[key] ?? ''}`.toLowerCase()}>
+              <label class="texts-key">
+                {key.slice(group.length + 1) || key}
+                {LANGS.some((l) => overrides[`${l}:${key}`]) && <span class="texts-badge">edited</span>}
+                {defaults.es[key].includes('<') && <span class="texts-badge">HTML</span>}
+              </label>
+              <div class="texts-pair">
+                {LANGS.map((lang) => {
+                  const value = overrides[`${lang}:${key}`] ?? defaults[lang][key] ?? '';
+                  return (
+                    <textarea
+                      name={`${lang}:${key}`}
+                      rows={rowsFor(value)}
+                      placeholder={defaults[lang][key] ?? ''}
+                      aria-label={`${key} (${lang})`}
+                    >{value}</textarea>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+          <div style="display: flex; gap: 12px; margin-top: 16px;">
+            <button type="submit" class="btn-primary">Save “{group}”</button>
+            <a href="/es" target="_blank" class="btn-secondary" style="text-decoration:none;">↗ ES</a>
+            <a href="/en" target="_blank" class="btn-secondary" style="text-decoration:none;">↗ EN</a>
+          </div>
+        </form>
+      </details>
+    );
+  })}
+</AdminLayout>
+
+<style>
+  .texts-group > summary { cursor: pointer; list-style: none; }
+  .texts-group { max-width: 1100px; margin-bottom: 12px; }
+  .texts-row { padding: 12px 0; border-top: 1px solid rgba(255, 255, 255, 0.06); }
+  .texts-key { display: flex; gap: 8px; align-items: center; font-size: 0.8rem; margin-bottom: 6px; }
+  .texts-badge { font-size: 0.7rem; padding: 0 6px; border: 1px solid rgba(74, 222, 128, 0.3); color: #4ade80; border-radius: 4px; }
+  .texts-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .texts-pair textarea { width: 100%; resize: vertical; }
+  .saved-alert { background: rgba(74,222,128,0.07); border: 1px solid rgba(74,222,128,0.2); color: #4ade80; padding: 10px 16px; border-radius: 6px; font-size: 0.8rem; margin-bottom: 20px; }
+  @media (max-width: 720px) { .texts-pair { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  document.querySelectorAll('.texts-group[open]').forEach((g) => g.setAttribute('data-was-open', ''));
+  const input = document.getElementById('texts-filter') as HTMLInputElement | null;
+  input?.addEventListener('input', () => {
+    const q = input.value.trim().toLowerCase();
+    document.querySelectorAll<HTMLElement>('.texts-group').forEach((g) => {
+      let hits = 0;
+      g.querySelectorAll<HTMLElement>('.texts-row').forEach((row) => {
+        const show = !q || (row.dataset.search ?? '').includes(q) ||
+          [...row.querySelectorAll('textarea')].some((t) => t.value.toLowerCase().includes(q));
+        row.hidden = !show;
+        if (show) hits++;
+      });
+      (g as HTMLDetailsElement).open = q ? hits > 0 : g.hasAttribute('data-was-open');
+      g.hidden = hits === 0;
+    });
+  });
+</script>

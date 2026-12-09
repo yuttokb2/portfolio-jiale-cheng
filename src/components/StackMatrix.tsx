@@ -7,18 +7,12 @@ interface Group {
 
 interface Props {
   groups: Group[];
-  lang: 'en' | 'es';
+  copy: typeof import('../i18n/ui/stackMatrix').default['es'];
 }
 
-const COPY = {
-  es: { filter: 'filtrar stack…', all: 'todo', tools: 'herramientas', shown: 'visibles', empty: 'nada coincide con' },
-  en: { filter: 'filter stack…', all: 'all', tools: 'tools', shown: 'shown', empty: 'nothing matches' },
-} as const;
-
-export default function StackMatrix({ groups, lang }: Props) {
+export default function StackMatrix({ groups, copy: t }: Props) {
   const [query, setQuery] = useState('');
   const [only, setOnly] = useState<string | null>(null);
-  const t = COPY[lang];
 
   const total = useMemo(() => groups.reduce((n, g) => n + g.skills.length, 0), [groups]);
 
@@ -52,7 +46,7 @@ export default function StackMatrix({ groups, lang }: Props) {
               <button
                 onClick={() => setQuery('')}
                 className="text-[var(--color-fg-dim)] hover:text-[var(--color-accent)] text-xs"
-                aria-label="clear"
+                aria-label={t.clear}
               >
                 ✕
               </button>
@@ -127,7 +121,7 @@ export default function StackMatrix({ groups, lang }: Props) {
                   />
                 </div>
                 <span className="text-[10px] tabular-nums text-[var(--color-fg-dim)]">
-                  {g.skills.length} {COPY[lang].tools}
+                  {g.skills.length} {t.tools}
                 </span>
               </div>
             </div>

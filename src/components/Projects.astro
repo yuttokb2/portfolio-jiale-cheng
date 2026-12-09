@@ -1,5 +1,6 @@
 ---
 import ProjectsGrid from './ProjectsGrid';
+import { getTexts } from '../lib/texts';
 
 interface ProjectCard {
   slug: string | null;
@@ -26,37 +27,8 @@ interface Props {
 
 const { title, projects, lang, totalCount } = Astro.props;
 
-const t = {
-  en: {
-    eyebrow: 'Selected work',
-    sub: 'GenAI, data science and automation at scale — from data platforms to side projects.',
-    viewAll: (n?: number) => `View all projects${n ? ` (${n})` : ''}`,
-    filters: {
-      all: 'All',
-      corporate: 'Corporate',
-      freelance: 'Freelance',
-      side: 'Side projects',
-      research: 'Research',
-      teaching: 'Teaching',
-      oss: 'Open source',
-    },
-  },
-  es: {
-    eyebrow: 'Trabajo seleccionado',
-    sub: 'GenAI, data science y automatización a escala — desde plataformas de datos hasta side projects.',
-    viewAll: (n?: number) => `Ver todos los proyectos${n ? ` (${n})` : ''}`,
-    filters: {
-      all: 'Todo',
-      corporate: 'Corporativo',
-      freelance: 'Freelance',
-      side: 'Side projects',
-      research: 'Research',
-      teaching: 'Docencia',
-      oss: 'Open source',
-    },
-  },
-};
-const c = t[lang];
+const t = await getTexts(Astro.locals, lang);
+const c = t.ui.projects;
 const viewAllHref = lang === 'es' ? '/es/proyectos' : '/en/projects';
 ---
 
@@ -74,7 +46,7 @@ const viewAllHref = lang === 'es' ? '/es/proyectos' : '/en/projects';
   </div>
 
   <div class="reveal">
-    <ProjectsGrid client:visible projects={projects} lang={lang} filterLabels={c.filters} />
+    <ProjectsGrid client:visible projects={projects} lang={lang} copy={t.ui.projectsGrid} />
   </div>
 
   <div class="reveal mt-12 md:mt-16 text-center">
@@ -82,7 +54,7 @@ const viewAllHref = lang === 'es' ? '/es/proyectos' : '/en/projects';
       href={viewAllHref}
       class="group inline-flex items-center gap-2 px-6 py-3 rounded-full border border-white/10 hover:border-accent/40 bg-white/[0.02] hover:bg-white/[0.05] text-white/80 hover:text-white text-sm font-medium transition-all"
     >
-      {c.viewAll(totalCount)}
+      {c.viewAll}{totalCount ? ` (${totalCount})` : ''}
       <svg class="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M3 6h6M6 3l3 3-3 3"/>
       </svg>

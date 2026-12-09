@@ -1,13 +1,14 @@
 ---
 import BlogLayout from '../../layouts/BlogLayout.astro';
 import { createSupabaseAdmin, createSupabaseClient, db } from '../../lib/supabase';
+import { isOwner } from '../../lib/auth';
 
 // Check if user is authenticated (to show admin controls)
 let isAdmin = false;
 try {
   const supabase = createSupabaseClient(Astro.request, Astro.cookies);
   const { data: { user } } = await supabase.auth.getUser();
-  isAdmin = !!user;
+  isAdmin = isOwner(user);
 } catch {}
 
 const admin = createSupabaseAdmin();
@@ -27,7 +28,7 @@ const formatDate = (iso: string) =>
 const total = posts?.length ?? 0;
 ---
 
-<BlogLayout title="Blog — Jiale Cheng" description="Thoughts on machine learning, data engineering, and AI in practice.">
+<BlogLayout title="Blog" description="Thoughts on machine learning, data engineering, and AI in practice.">
 
   <section class="max-w-4xl mx-auto px-5 sm:px-6 py-16 md:py-24">
 

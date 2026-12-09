@@ -1,0 +1,28 @@
+export default {
+  en: {
+    headline: ['I build AI', 'that pays for', 'itself.'],
+    sub: 'LLM agents, RAG and automation for companies. Senior Data Scientist at CoverWallet (Aon).',
+    machine: 'See this site the way an AI reads it',
+    machineTitle: 'What a model reads',
+    machineNote: 'Paste it into your assistant and ask whether I fit your project.',
+    copy: 'Copy',
+    copied: 'Copied',
+    close: 'Close',
+    bio: 'bio',
+    trackRecord: 'track record',
+    current: 'CURRENT',
+  },
+  es: {
+    headline: ['Construyo IA', 'que se paga', 'sola.'],
+    sub: 'Agentes LLM, RAG y automatización para empresas. Senior Data Scientist en CoverWallet (Aon).',
+    machine: 'Ver esta web como la lee una IA',
+    machineTitle: 'Lo que lee un modelo',
+    machineNote: 'Pégalo en tu asistente y pregúntale si encajo en tu proyecto.',
+    copy: 'Copiar',
+    copied: 'Copiado',
+    close: 'Cerrar',
+    bio: 'bio',
+    trackRecord: 'trayectoria',
+    current: 'ACTUAL',
+  },
+};

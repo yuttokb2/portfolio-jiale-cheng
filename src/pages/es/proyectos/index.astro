@@ -2,7 +2,9 @@
 import Layout from '../../../layouts/Layout.astro';
 import { createSupabaseAdmin, db } from '../../../lib/supabase';
 import ProjectsListClient from '../../../components/ProjectsListClient';
+import { getTexts } from '../../../lib/texts';
 
+const t = await getTexts(Astro.locals, 'es');
 const admin = createSupabaseAdmin();
 const { data: projects } = await db(admin)
   .from('projects')
@@ -68,7 +70,7 @@ const techCount = new Set(list.flatMap((p) => p.technologies ?? [])).size;
 
     <!-- List with filters -->
     <section class="max-w-7xl mx-auto">
-      <ProjectsListClient projects={list} lang="es" client:load />
+      <ProjectsListClient projects={list} lang="es" copy={t.ui.projectsList} client:load />
     </section>
 
     <!-- Final CTA -->

@@ -3,6 +3,7 @@ import '../styles/global.css';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import CommandPalette from '../components/CommandPalette';
+import { getTexts } from '../lib/texts';
 
 interface Props {
   title: string;
@@ -24,9 +25,7 @@ interface Props {
 const {
   title,
   lang = 'en',
-  description = lang === 'es'
-    ? 'Consultor freelance en agentes de IA, LLMs y automatización para empresas. Asíncrono, por objetivos, sprints quincenales.'
-    : 'Freelance consultant in AI agents, LLMs, and automation for companies. Async, by objectives, two-week sprints.',
+  description: descriptionProp,
   ogImage = '/images/profile.jpeg',
   altEn,
   altEs,
@@ -35,6 +34,10 @@ const {
   publishedTime,
   modifiedTime,
 } = Astro.props;
+
+const texts = await getTexts(Astro.locals, lang);
+const c = texts.ui.layout;
+const description = descriptionProp ?? c.description;
 
 const SITE = 'https://jialecheng.es';
 const pathname = Astro.url.pathname;
@@ -52,7 +55,8 @@ const personSchema = {
   name: 'Jiale Cheng',
   url: SITE,
   image: new URL('/images/profile.jpeg', SITE).toString(),
-  jobTitle: lang === 'es' ? 'Consultor GenAI y Automatización' : 'GenAI & Automation Consultant',
+  jobTitle: c.jobTitle,
+  description: c.description,
   worksFor: { '@type': 'Organization', name: 'CoverWallet (Aon)' },
   knowsAbout: [
     'Artificial Intelligence',
@@ -84,6 +88,7 @@ const allJsonLd = [personSchema, ...jsonLd];
     <link rel="canonical" href={canonical} />
 
     {alternates.map(a => <link rel="alternate" hreflang={a.lang} href={a.href} />)}
+    <link rel="alternate" type="text/markdown" title={texts.ui.llms.linkTitle} href={lang === 'es' ? '/llms.txt?lang=es' : '/llms.txt'} />
 
     <meta property="og:type" content={ogType} />
     <meta property="og:title" content={title} />
@@ -142,6 +147,7 @@ const allJsonLd = [personSchema, ...jsonLd];
     <CommandPalette
       client:idle
       lang={lang}
+      copy={texts.ui.commandPalette}
       ctaHref="https://cal.com/jiale-cheng-fgvthq"
       email="yuttokb2@gmail.com"
     />

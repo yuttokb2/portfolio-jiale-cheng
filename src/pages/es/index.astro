@@ -10,12 +10,12 @@ import Experience from '../../components/Experience.astro';
 import ServicesTeaser from '../../components/ServicesTeaser.astro';
 import FAQ from '../../components/FAQ.astro';
 import CTA from '../../components/CTA.astro';
-import { es } from '../../i18n/es';
+import { getTexts } from '../../lib/texts';
 import { createSupabaseClient, db } from '../../lib/supabase';
 
-const { hero: staticHero, experience: staticExperience, skills: staticSkills, projects: staticProjects, faq_teaser: faqTeaser } = es;
+const t = await getTexts(Astro.locals, 'es');
+const { hero, experience: staticExperience, skills: staticSkills, projects: staticProjects, faq_teaser: faqTeaser } = t;
 
-let hero = staticHero;
 let skillGroups = staticSkills.groups;
 let jobList = staticExperience.jobs;
 let projectList: typeof staticProjects.list = staticProjects.list;
@@ -24,18 +24,12 @@ let totalProjects = staticProjects.list.length;
 try {
   const supabase = createSupabaseClient(Astro.request, Astro.cookies);
 
-  const [profileRes, skillsRes, expRes, featuredRes, countRes] = await Promise.all([
-    db(supabase).from('profile').select('key,value').eq('lang', 'es'),
+  const [skillsRes, expRes, featuredRes, countRes] = await Promise.all([
     db(supabase).from('skill_groups').select('category,skills').eq('lang', 'es').order('display_order'),
     db(supabase).from('experience_jobs').select('*').eq('lang', 'es').order('display_order'),
     db(supabase).from('projects').select('*').eq('featured', true).order('display_order', { ascending: true }),
     db(supabase).from('projects').select('id', { count: 'exact', head: true }),
   ]);
-
-  if (profileRes.data && profileRes.data.length > 0) {
-    const kv = Object.fromEntries(profileRes.data.map((r: any) => [r.key, r.value]));
-    hero = { ...staticHero, ...kv };
-  }
 
   if (skillsRes.data && skillsRes.data.length > 0) {
     skillGroups = skillsRes.data as any;
@@ -84,14 +78,10 @@ const servicesHref = '/es/servicios';
 
   <Hero
     lang="es"
-    tagline={hero.tagline}
     bio_p1={hero.bio_p1}
     bio_p2={hero.bio_p2}
     btn_primary={hero.btn_primary}
-    btn_secondary={hero.btn_secondary}
     ctaHref={ctaHref}
-    emailHref={emailHref}
-    servicesHref={servicesHref}
     jobs={jobList}
   />
 

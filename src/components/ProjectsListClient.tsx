@@ -18,6 +18,7 @@ export interface ListProject {
 interface Props {
   projects: ListProject[];
   lang: 'es' | 'en';
+  copy: typeof import('../i18n/ui/projectsList').default['es'];
 }
 
 const TYPE_COLOR: Record<string, string> = {
@@ -31,22 +32,12 @@ const TYPE_COLOR: Record<string, string> = {
 
 const TYPE_ORDER = ['all', 'corporate', 'side-project', 'freelance', 'teaching', 'research', 'oss'] as const;
 
-const TYPE_LABEL: Record<string, { es: string; en: string }> = {
-  'all':          { es: 'Todos',       en: 'All' },
-  'corporate':    { es: 'Corporativo', en: 'Corporate' },
-  'side-project': { es: 'Side',        en: 'Side' },
-  'freelance':    { es: 'Freelance',   en: 'Freelance' },
-  'teaching':     { es: 'Docencia',    en: 'Teaching' },
-  'research':     { es: 'Research',    en: 'Research' },
-  'oss':          { es: 'Open Source', en: 'OSS' },
-};
-
 function hexToRgb(hex: string): string {
   const r = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
   return r ? `${parseInt(r[1], 16)},${parseInt(r[2], 16)},${parseInt(r[3], 16)}` : '34,211,238';
 }
 
-export default function ProjectsListClient({ projects, lang }: Props) {
+export default function ProjectsListClient({ projects, lang, copy }: Props) {
   const [filter, setFilter] = useState<string>('all');
 
   const counts = useMemo(() => {
@@ -78,14 +69,15 @@ export default function ProjectsListClient({ projects, lang }: Props) {
             <button
               key={t}
               onClick={() => setFilter(t)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-mono rounded-full transition-all duration-200"
+              aria-pressed={active}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-mono rounded-full transition-colors duration-200"
               style={{
                 background: active ? `rgba(${rgb},0.18)` : 'rgba(15,15,20,0.6)',
                 color: active ? color : '#94a3b8',
                 border: `1px solid ${active ? `rgba(${rgb},0.6)` : 'rgba(255,255,255,0.08)'}`,
               }}
             >
-              <span className="uppercase tracking-wide">{TYPE_LABEL[t]?.[lang] ?? t}</span>
+              <span className="uppercase tracking-wide">{(copy.labels as Record<string, string>)[t] ?? t}</span>
               <span
                 className="px-1.5 py-0.5 text-[0.6rem] rounded"
                 style={{
@@ -144,7 +136,7 @@ export default function ProjectsListClient({ projects, lang }: Props) {
                       border: `1px solid rgba(${rgb},0.25)`,
                     }}
                   >
-                    {TYPE_LABEL[p.project_type]?.[lang] ?? p.category}
+                    {(copy.labels as Record<string, string>)[p.project_type] ?? p.category}
                   </span>
                   <span className="text-2xl shrink-0 opacity-70">{p.icon}</span>
                 </div>
@@ -191,7 +183,7 @@ export default function ProjectsListClient({ projects, lang }: Props) {
                     className="absolute bottom-3 right-4 text-xs font-mono opacity-0 group-hover:opacity-100 transition-all duration-300"
                     style={{ color }}
                   >
-                    {lang === 'es' ? 'Ver detalle' : 'Read more'} →
+                    {copy.readMore} →
                   </div>
                 )}
               </Wrapper>
@@ -202,7 +194,7 @@ export default function ProjectsListClient({ projects, lang }: Props) {
 
       {filtered.length === 0 && (
         <p className="text-center text-slate-500 text-sm font-mono py-12">
-          {lang === 'es' ? 'Sin proyectos en esta categoría todavía.' : 'No projects in this category yet.'}
+          {copy.empty}
         </p>
       )}
     </div>

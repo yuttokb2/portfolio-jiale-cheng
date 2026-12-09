@@ -11,21 +11,15 @@ interface Job {
 
 interface Props {
   jobs: Job[];
-  lang?: 'en' | 'es';
+  copy: typeof import('../i18n/ui/experienceTimeline').default['es'];
 }
 
-const COPY = {
-  es: { expandAll: 'expandir todo', collapseAll: 'plegar todo', active: 'ACTIVO', entries: 'entradas' },
-  en: { expandAll: 'expand all', collapseAll: 'collapse all', active: 'ACTIVE', entries: 'entries' },
-} as const;
-
-export default function ExperienceTimeline({ jobs, lang = 'es' }: Props) {
+export default function ExperienceTimeline({ jobs, copy: t }: Props) {
   const ordered = [...jobs.filter((j) => j.current), ...jobs.filter((j) => !j.current)];
   // current role starts open — everything else is opt-in detail
   const [open, setOpen] = useState<Set<number>>(
     () => new Set(ordered.map((j, i) => (j.current ? i : -1)).filter((i) => i >= 0))
   );
-  const t = COPY[lang];
   const allOpen = open.size === ordered.length;
 
   const toggle = (i: number) =>

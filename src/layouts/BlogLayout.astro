@@ -2,6 +2,7 @@
 // Shares the site's design tokens and Tailwind so the blog is not a second website.
 import '../styles/global.css';
 import CommandPalette from '../components/CommandPalette';
+import { getTexts } from '../lib/texts';
 
 interface Props {
   title: string;
@@ -14,6 +15,7 @@ interface Props {
 
 const { title, description, publishedAt, modifiedAt, readingTime, slug } = Astro.props;
 const isPost = !!publishedAt;
+const paletteCopy = (await getTexts(Astro.locals, 'en')).ui.commandPalette;
 
 const SITE = 'https://jialecheng.es';
 const pathname = Astro.url.pathname;
@@ -907,6 +909,7 @@ if (isPost) {
   <CommandPalette
     client:idle
     lang="en"
+    copy={paletteCopy}
     ctaHref="https://cal.com/jiale-cheng-fgvthq"
     email="yuttokb2@gmail.com"
   />

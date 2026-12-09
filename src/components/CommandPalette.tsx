@@ -12,77 +12,30 @@ type Cmd = {
 
 interface Props {
   lang: 'en' | 'es';
+  copy: PaletteCopy;
   ctaHref: string;
   email: string;
   /** Featured projects, so the palette can jump straight to a case study */
   projects?: { title: string; slug: string | null }[];
 }
 
-const COPY = {
-  es: {
-    placeholder: 'Escribe un comando o busca…',
-    empty: 'sin resultados',
-    groups: { nav: 'Navegar', page: 'Páginas', act: 'Acciones', proj: 'Proyectos' },
-    // ids must match the section ids actually rendered on the page
-    nav: [
-      ['services', 'Servicios', 'qué hago y cómo trabajo'],
-      ['scope', 'Alcance', 'qué hago y qué no'],
-      ['process', 'Proceso', 'cómo trabajamos'],
-      ['work', 'Proyectos', 'casos reales'],
-      ['skills', 'Stack', 'herramientas'],
-      ['about', 'Experiencia', 'trayectoria'],
-      ['faq', 'FAQ', 'dudas frecuentes'],
-    ],
-    pages: [
-      ['/es/servicios', 'Servicios'],
-      ['/es/proyectos', 'Todos los proyectos'],
-      ['/blog', 'Blog'],
-    ],
-    book: 'Reservar llamada',
-    mail: 'Escribir un email',
-    copy: 'Copiar email',
-    copied: 'copiado',
-    lang: 'Ver en inglés',
-    li: 'LinkedIn',
-    top: 'Volver arriba',
-  },
-  en: {
-    placeholder: 'Type a command or search…',
-    empty: 'no matches',
-    groups: { nav: 'Jump to', page: 'Pages', act: 'Actions', proj: 'Projects' },
-    // ids must match the section ids actually rendered on the page
-    nav: [
-      ['services', 'Services', 'what I do and how I work'],
-      ['scope', 'Scope', 'what I do and don’t'],
-      ['process', 'Process', 'how we work'],
-      ['work', 'Projects', 'real cases'],
-      ['skills', 'Stack', 'tooling'],
-      ['about', 'Experience', 'track record'],
-      ['faq', 'FAQ', 'common questions'],
-    ],
-    pages: [
-      ['/en/services', 'Services'],
-      ['/en/projects', 'All projects'],
-      ['/blog', 'Blog'],
-    ],
-    book: 'Book a call',
-    mail: 'Send an email',
-    copy: 'Copy email',
-    copied: 'copied',
-    lang: 'View in Spanish',
-    li: 'LinkedIn',
-    top: 'Back to top',
-  },
+export type PaletteCopy = typeof import('../i18n/ui/commandPalette').default['es'];
+
+// Section ids must match the ids actually rendered on the home page (copy.nav is in this order).
+const NAV_IDS = ['services', 'scope', 'process', 'work', 'skills', 'about', 'faq'] as const;
+const PAGE_HREFS = {
+  es: ['/es/servicios', '/es/proyectos', '/blog'],
+  en: ['/en/services', '/en/projects', '/blog'],
 } as const;
 
-export default function CommandPalette({ lang, ctaHref, email, projects = [] }: Props) {
+export default function CommandPalette({ lang, copy, ctaHref, email, projects = [] }: Props) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
   const [copied, setCopied] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
-  const t = COPY[lang];
+  const t = copy;
 
   const commands = useMemo<Cmd[]>(() => {
     const home = lang === 'es' ? '/es' : '/en';
@@ -94,19 +47,22 @@ export default function CommandPalette({ lang, ctaHref, email, projects = [] }: 
     };
     const projectBase = lang === 'es' ? '/es/proyectos' : '/en/projects';
     return [
-      ...t.nav.map(([id, label, hint]) => ({
+      ...t.nav.map(({ label, hint }, i) => {
+        const id = NAV_IDS[i];
+        return {
         id: `nav:${id}`, label, hint, group: t.groups.nav, action: go(id), keywords: `${id} ${hint}`,
-      })),
+      }; }),
       ...projects.slice(0, 6).map((p) => ({
         id: `proj:${p.slug ?? p.title}`,
         label: p.title,
-        hint: lang === 'es' ? 'ver caso' : 'view case',
+        hint: t.viewCase,
         group: t.groups.proj,
         href: p.slug ? `${projectBase}/${p.slug}` : projectBase,
       })),
-      ...t.pages.map(([href, label]) => ({
-        id: `page:${href}`, label, group: t.groups.page, href,
-      })),
+      ...t.pages.map((label, i) => {
+        const href = PAGE_HREFS[lang][i];
+        return { id: `page:${href}`, label, group: t.groups.page, href };
+      }),
       { id: 'act:book', label: t.book, group: t.groups.act, href: ctaHref, keywords: 'call cal meeting llamada' },
       { id: 'act:mail', label: t.mail, group: t.groups.act, href: `mailto:${email}`, keywords: 'email correo' },
       {
@@ -204,7 +160,7 @@ export default function CommandPalette({ lang, ctaHref, email, projects = [] }: 
       className="fixed inset-0 z-[100] flex items-start justify-center pt-[12vh] px-4"
       role="dialog"
       aria-modal="true"
-      aria-label="Command palette"
+      aria-label={t.dialogLabel}
       onMouseDown={(e) => { if (e.target === e.currentTarget) setOpen(false); }}
     >
       <div className="absolute inset-0 bg-black/80 backdrop-blur-[2px]" />
@@ -272,9 +228,9 @@ export default function CommandPalette({ lang, ctaHref, email, projects = [] }: 
 
         {/* footer */}
         <div className="flex items-center gap-4 px-4 py-2 border-t border-[var(--rule)] text-[10px] text-[var(--color-fg-dim)]">
-          <span>↑↓ {lang === 'es' ? 'mover' : 'move'}</span>
-          <span>⏎ {lang === 'es' ? 'abrir' : 'open'}</span>
-          <span className="ml-auto">{results.length} {lang === 'es' ? 'resultados' : 'results'}</span>
+          <span>↑↓ {t.move}</span>
+          <span>⏎ {t.open}</span>
+          <span className="ml-auto">{results.length} {t.results}</span>
         </div>
       </div>
     </div>

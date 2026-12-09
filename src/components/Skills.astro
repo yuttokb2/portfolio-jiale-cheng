@@ -1,5 +1,6 @@
 ---
 import StackMatrix from './StackMatrix';
+import { getTexts } from '../lib/texts';
 
 interface Props {
   title: string;
@@ -13,32 +14,31 @@ interface Props {
 const { title, groups, lang = 'es' } = Astro.props;
 
 const total = groups.reduce((n, g) => n + g.skills.length, 0);
-const sub = lang === 'es'
-  ? 'Filtra por herramienta o aísla una categoría. Todo lo que aparece aquí ha corrido en producción, no en un tutorial.'
-  : 'Filter by tool or isolate a category. Everything listed here has run in production, not in a tutorial.';
+const t = await getTexts(Astro.locals, lang);
+const c = t.ui.skills;
 ---
 
 <section id="skills" class="relative py-20 md:py-28 px-4">
   <div class="max-w-6xl mx-auto">
 
     <div class="mb-10 md:mb-12">
-      <p class="reveal eyebrow mb-3">Stack</p>
+      <p class="reveal eyebrow mb-3">{c.eyebrow}</p>
       <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
         <h2 class="reveal delay-1 display text-3xl md:text-5xl font-bold text-[var(--color-fg)] max-w-2xl">
           {title}
         </h2>
         <p class="reveal delay-2 text-[13px] text-[var(--color-fg-muted)] max-w-sm leading-relaxed">
-          {sub}
+          {c.sub}
         </p>
       </div>
       <div class="reveal delay-2 hairline mt-6"></div>
       <p class="reveal delay-3 mt-3 text-[11px] uppercase tracking-[0.18em] text-[var(--color-fg-dim)] tabular-nums">
-        {groups.length} {lang === 'es' ? 'categorías' : 'categories'} · {total} {lang === 'es' ? 'herramientas' : 'tools'}
+        {groups.length} {c.categories} · {total} {c.tools}
       </p>
     </div>
 
     <div class="reveal delay-3">
-      <StackMatrix client:visible groups={groups} lang={lang} />
+      <StackMatrix client:visible groups={groups} copy={t.ui.stackMatrix} />
     </div>
 
   </div>
